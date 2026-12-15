@@ -18,7 +18,6 @@
       padding-top: env(safe-area-inset-top);
       padding-bottom: calc(env(safe-area-inset-bottom) + 90px);
     }
-    /* Ẩn mũi tên tăng giảm mặc định của input number */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -60,7 +59,7 @@
     <div id="emptyState" class="text-center py-14 px-4 border border-dashed border-zinc-800 rounded-2xl">
       <div class="text-3xl mb-2">🃏</div>
       <p class="text-sm font-medium text-zinc-300">Chưa có người chơi nào trên bàn</p>
-      <p class="text-xs text-zinc-500 mt-1">Bấm nút "+ Buy-in" bên dưới để thêm người chơi đầu tiên (tối đa 10 người).</p>
+      <p class="text-xs text-zinc-500 mt-1">Bấm nút "+ Ghi nhận Buy-in" bên dưới để chọn người chơi (tối đa 10 người).</p>
     </div>
 
     <div id="playersList" class="space-y-2.5"></div>
@@ -83,7 +82,7 @@
 
   <!-- Hộp thoại (Modal) Buy-in -->
   <div id="buyinModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm transition-opacity">
-    <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-slide-up" style="padding-bottom: calc(env(safe-area-inset-bottom) + 20px);">
+    <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl" style="padding-bottom: calc(env(safe-area-inset-bottom) + 20px);">
       
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-base font-bold text-white">Ghi nhận Buy-in</h3>
@@ -95,17 +94,17 @@
         <div>
           <label class="block text-xs font-medium text-zinc-400 mb-1.5">Chọn người chơi Buy-in</label>
           <select id="playerSelect" onchange="handlePlayerSelectChange()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-emerald-500">
-            <!-- Options được render bằng JS -->
+            <!-- Options được render bằng JS theo thứ tự Alpha Beta -->
           </select>
           <p id="maxPlayerNotice" class="hidden text-[11px] text-amber-400 mt-1.5">
-            ⚠️ Bàn đã đạt tối đa 10/10 người chơi. Chỉ có thể chọn người chơi hiện có.
+            ⚠️ Bàn đã đủ tối đa 10/10 người chơi. Chỉ có thể chọn người chơi đang ngồi trên bàn.
           </p>
         </div>
 
         <!-- Ô nhập tên khi chọn "Thêm người chơi mới" -->
         <div id="newPlayerNameGroup" class="hidden">
           <label class="block text-xs font-medium text-emerald-400 mb-1.5">Tên người chơi mới *</label>
-          <input type="text" id="newPlayerNameInput" placeholder="Ví dụ: Minh, Tuấn, Huy..." autocomplete="off"
+          <input type="text" id="newPlayerNameInput" placeholder="Nhập tên người chơi..." autocomplete="off"
             class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
         </div>
 
@@ -115,12 +114,17 @@
           <input type="number" id="chipAmountInput" inputmode="numeric" placeholder="Nhập số chip..." 
             class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-3 text-lg font-bold text-emerald-400 placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
           
-          <!-- Nút chọn nhanh mệnh giá chip -->
-          <div class="grid grid-cols-4 gap-2 mt-2">
-            <button type="button" onclick="setChipAmount(100)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2 rounded-lg transition">+100</button>
-            <button type="button" onclick="setChipAmount(200)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2 rounded-lg transition">+200</button>
-            <button type="button" onclick="setChipAmount(500)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2 rounded-lg transition">+500</button>
-            <button type="button" onclick="setChipAmount(1000)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2 rounded-lg transition">+1000</button>
+          <!-- Nút chọn nhanh mệnh giá chip (2 hàng x 4 cột cân đối) -->
+          <div class="grid grid-cols-4 gap-2 mt-2.5">
+            <button type="button" onclick="addChipShortcut(100)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2.5 rounded-lg transition">+100</button>
+            <button type="button" onclick="addChipShortcut(200)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2.5 rounded-lg transition">+200</button>
+            <button type="button" onclick="addChipShortcut(300)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2.5 rounded-lg transition">+300</button>
+            <button type="button" onclick="addChipShortcut(400)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2.5 rounded-lg transition">+400</button>
+            
+            <button type="button" onclick="addChipShortcut(600)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2.5 rounded-lg transition">+600</button>
+            <button type="button" onclick="addChipShortcut(1000)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2.5 rounded-lg transition">+1000</button>
+            <button type="button" onclick="addChipShortcut(2000)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2.5 rounded-lg transition">+2000</button>
+            <button type="button" onclick="clearChipAmount()" class="bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/20 active:scale-95 text-rose-400 text-xs font-semibold py-2.5 rounded-lg transition">Xóa</button>
           </div>
         </div>
 
@@ -139,20 +143,41 @@
 
   <script>
     const MAX_PLAYERS = 10;
-    const STORAGE_KEY = 'poker_buyin_tracker_v1';
+    const STORAGE_KEY = 'poker_buyin_tracker_v2';
 
-    // Cấu trúc dữ liệu state
+    const DEFAULT_ROSTER = [
+      "Anh Tuấn",
+      "Bin",
+      "Tuấn Con",
+      "Em Hiếu",
+      "Chị Thu",
+      "Tiến Minh",
+      "Anh Cá",
+      "Huy",
+      "Liệu",
+      "Khoa",
+      "Phúc"
+    ];
+
+    function sortAlphaBeta(list) {
+      return [...list].sort((a, b) => a.localeCompare(b, 'vi', { sensitivity: 'base' }));
+    }
+
     let state = {
-      players: [], // { id, name, totalChips, buyinCount }
-      history: []  // { id, playerName, amount, time }
+      players: [],
+      history: [],
+      roster: sortAlphaBeta(DEFAULT_ROSTER)
     };
 
-    // Khởi tạo dữ liệu từ localStorage
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          state = JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          state.players = parsed.players || [];
+          state.history = parsed.history || [];
+          const mergedRoster = Array.from(new Set([...DEFAULT_ROSTER, ...(parsed.roster || [])]));
+          state.roster = sortAlphaBeta(mergedRoster);
         }
       } catch (e) {
         console.error('Lỗi đọc dữ liệu:', e);
@@ -168,32 +193,55 @@
       return Number(num).toLocaleString('en-US');
     }
 
-    // Mở hộp thoại Buy-in (có thể truyền sẵn playerId nếu bấm trực tiếp từ thẻ người chơi)
     function openBuyinModal(preselectedPlayerId = null) {
       const modal = document.getElementById('buyinModal');
       const select = document.getElementById('playerSelect');
-      const newNameGroup = document.getElementById('newPlayerNameGroup');
       const newNameInput = document.getElementById('newPlayerNameInput');
       const chipInput = document.getElementById('chipAmountInput');
       const maxNotice = document.getElementById('maxPlayerNotice');
 
-      // Reset trạng thái form
       select.innerHTML = '';
       newNameInput.value = '';
       chipInput.value = '';
       resetInputErrors();
 
-      // Đổ danh sách người chơi hiện có vào select
-      state.players.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.textContent = `${p.name} (Đang có: ${formatNumber(p.totalChips)})`;
-        select.appendChild(opt);
-      });
+      const canAddMoreToTable = state.players.length < MAX_PLAYERS;
 
-      // Kiểm tra giới hạn 10 người chơi
-      const canAddNew = state.players.length < MAX_PLAYERS;
-      if (canAddNew) {
+      if (state.players.length > 0) {
+        const activeGroup = document.createElement('optgroup');
+        activeGroup.label = `Đang trên bàn (${state.players.length}/${MAX_PLAYERS})`;
+        
+        const sortedActive = [...state.players].sort((a, b) => 
+          a.name.localeCompare(b.name, 'vi', { sensitivity: 'base' })
+        );
+
+        sortedActive.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = `${p.name} (Đang có: ${formatNumber(p.totalChips)})`;
+          activeGroup.appendChild(opt);
+        });
+        select.appendChild(activeGroup);
+      }
+
+      const activeNamesLower = new Set(state.players.map(p => p.name.toLowerCase()));
+      const availablePresets = sortAlphaBeta(state.roster).filter(
+        name => !activeNamesLower.has(name.toLowerCase())
+      );
+
+      if (canAddMoreToTable) {
+        if (availablePresets.length > 0) {
+          const presetGroup = document.createElement('optgroup');
+          presetGroup.label = 'Danh sách người chơi có sẵn (A → Z)';
+          availablePresets.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = `PRESET::${name}`;
+            opt.textContent = name;
+            presetGroup.appendChild(opt);
+          });
+          select.appendChild(presetGroup);
+        }
+
         const newOpt = document.createElement('option');
         newOpt.value = '__NEW__';
         newOpt.textContent = '➕ Thêm người chơi mới...';
@@ -203,13 +251,17 @@
         maxNotice.classList.remove('hidden');
       }
 
-      // Xác định giá trị mặc định được chọn
       if (preselectedPlayerId && state.players.some(p => p.id === preselectedPlayerId)) {
         select.value = preselectedPlayerId;
-      } else if (state.players.length === 0) {
-        select.value = '__NEW__';
+      } else if (availablePresets.length > 0 && canAddMoreToTable) {
+        select.value = `PRESET::${availablePresets[0]}`;
+      } else if (state.players.length > 0) {
+        const sortedActive = [...state.players].sort((a, b) => 
+          a.name.localeCompare(b.name, 'vi', { sensitivity: 'base' })
+        );
+        select.value = sortedActive[0].id;
       } else {
-        select.value = state.players[0].id;
+        select.value = '__NEW__';
       }
 
       handlePlayerSelectChange();
@@ -217,7 +269,6 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
-      // Tự động focus vào ô nhập phù hợp
       setTimeout(() => {
         if (select.value === '__NEW__') {
           newNameInput.focus();
@@ -243,11 +294,18 @@
       }
     }
 
-    function setChipAmount(val) {
+    function addChipShortcut(val) {
       const chipInput = document.getElementById('chipAmountInput');
       const current = parseInt(chipInput.value, 10) || 0;
       chipInput.value = current + val;
       chipInput.classList.remove('border-rose-500');
+    }
+
+    function clearChipAmount() {
+      const chipInput = document.getElementById('chipAmountInput');
+      chipInput.value = '';
+      chipInput.classList.remove('border-rose-500');
+      chipInput.focus();
     }
 
     function resetInputErrors() {
@@ -271,8 +329,9 @@
       }
 
       let targetPlayer = null;
+      const selectedVal = select.value;
 
-      if (select.value === '__NEW__') {
+      if (selectedVal === '__NEW__') {
         const rawName = newNameInput.value.trim();
         if (!rawName) {
           newNameInput.classList.add('border-rose-500');
@@ -280,34 +339,51 @@
           return;
         }
 
-        // Kiểm tra trùng tên (không phân biệt hoa thường)
-        const existing = state.players.find(p => p.name.toLowerCase() === rawName.toLowerCase());
-        if (existing) {
-          targetPlayer = existing;
+        const existingOnTable = state.players.find(p => p.name.toLowerCase() === rawName.toLowerCase());
+        if (existingOnTable) {
+          targetPlayer = existingOnTable;
         } else {
           if (state.players.length >= MAX_PLAYERS) {
             alert('Bàn chơi đã đạt tối đa 10 người!');
             return;
           }
+          const existingInRoster = state.roster.find(r => r.toLowerCase() === rawName.toLowerCase());
+          const finalName = existingInRoster || rawName;
+
+          if (!existingInRoster) {
+            state.roster = sortAlphaBeta([...state.roster, finalName]);
+          }
+
           targetPlayer = {
             id: 'p_' + Date.now(),
-            name: rawName,
+            name: finalName,
             totalChips: 0,
             buyinCount: 0
           };
           state.players.push(targetPlayer);
         }
+      } else if (selectedVal.startsWith('PRESET::')) {
+        if (state.players.length >= MAX_PLAYERS) {
+          alert('Bàn chơi đã đạt tối đa 10 người!');
+          return;
+        }
+        const presetName = selectedVal.replace('PRESET::', '');
+        targetPlayer = {
+          id: 'p_' + Date.now(),
+          name: presetName,
+          totalChips: 0,
+          buyinCount: 0
+        };
+        state.players.push(targetPlayer);
       } else {
-        targetPlayer = state.players.find(p => p.id === select.value);
+        targetPlayer = state.players.find(p => p.id === selectedVal);
       }
 
       if (!targetPlayer) return;
 
-      // Cập nhật chip & số lần buy-in
       targetPlayer.totalChips += amount;
       targetPlayer.buyinCount += 1;
 
-      // Ghi lịch sử
       const now = new Date();
       const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
       state.history.unshift({
@@ -324,8 +400,9 @@
 
     function resetTable() {
       if (state.players.length === 0) return;
-      if (confirm('Xóa toàn bộ dữ liệu bàn hiện tại để bắt đầu ván mới?')) {
-        state = { players: [], history: [] };
+      if (confirm('Xóa dữ liệu ván hiện tại để bắt đầu ván mới? (Danh sách tên người chơi quen vẫn được giữ lại)')) {
+        state.players = [];
+        state.history = [];
         saveState();
         render();
       }
@@ -340,14 +417,12 @@
       const historySection = document.getElementById('historySection');
       const historyList = document.getElementById('historyList');
 
-      // Cập nhật header stats
       tableStatusText.textContent = `Bàn chơi: ${state.players.length}/${MAX_PLAYERS} người`;
       const totalChips = state.players.reduce((sum, p) => sum + p.totalChips, 0);
       const totalBuyins = state.players.reduce((sum, p) => sum + p.buyinCount, 0);
       totalChipsDisplay.textContent = formatNumber(totalChips);
       totalBuyinsDisplay.textContent = totalBuyins;
 
-      // Render danh sách người chơi
       if (state.players.length === 0) {
         emptyState.classList.remove('hidden');
         playersList.innerHTML = '';
@@ -378,7 +453,6 @@
         `).join('');
       }
 
-      // Render lịch sử giao dịch
       if (state.history.length > 0) {
         historySection.classList.remove('hidden');
         historyList.innerHTML = state.history.slice(0, 15).map(h => `
@@ -401,7 +475,6 @@
       return div.innerHTML;
     }
 
-    // Khởi chạy
     loadState();
   </script>
 </body>
