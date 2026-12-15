@@ -23,7 +23,6 @@
       -webkit-appearance: none;
       margin: 0;
     }
-    /* Thanh cuộn mảnh cho bảng thống kê HUD ngang */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -35,7 +34,7 @@
 </head>
 <body class="min-h-screen select-none">
 
-  <!-- Toast thông báo mượt mà thay thế alert() -->
+  <!-- Toast thông báo -->
   <div id="toastContainer" class="fixed top-4 inset-x-0 z-[100] flex flex-col items-center gap-2 pointer-events-none px-4" style="padding-top: env(safe-area-inset-top);"></div>
 
   <!-- Header cố định -->
@@ -51,24 +50,28 @@
         <button onclick="openCreateTableModal()" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1.5 rounded-lg active:scale-95 transition">
           + Tạo bàn chơi
         </button>
-        <button onclick="openGithubModal()" class="text-xs font-medium text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-1.5 rounded-lg active:scale-95 transition" title="Cấu hình GitHub">
+        <button onclick="openGithubModal()" class="text-xs font-medium text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-1.5 rounded-lg active:scale-95 transition" title="Cấu hình GitHub & Dữ liệu">
           ☁️
         </button>
       </div>
     </div>
 
-    <!-- Thanh điều hướng 3 Tab chính -->
-    <div class="max-w-md mx-auto mt-3 grid grid-cols-3 bg-zinc-900 p-1 rounded-xl border border-zinc-800/80 gap-1">
-      <button id="tabBtnCurrent" onclick="switchTab('current')" class="py-1.5 text-xs font-bold rounded-lg bg-zinc-800 text-white transition">
+    <!-- Thanh điều hướng 4 Tab chính -->
+    <div class="max-w-md mx-auto mt-3 grid grid-cols-4 bg-zinc-900 p-1 rounded-xl border border-zinc-800/80 gap-1">
+      <button id="tabBtnCurrent" onclick="switchTab('current')" class="py-1.5 text-[11px] font-bold rounded-lg bg-zinc-800 text-white transition">
         Chip & Quỹ
       </button>
-      <button id="tabBtnLive" onclick="switchTab('live')" class="py-1.5 text-xs font-semibold rounded-lg text-zinc-400 flex items-center justify-center gap-1 transition">
-        <span>Bàn Live & HUD</span>
-        <span id="liveHandBadge" class="hidden px-1.5 py-0.2 rounded-full text-[9px] bg-emerald-500/20 text-emerald-400 font-bold">#1</span>
+      <button id="tabBtnLive" onclick="switchTab('live')" class="py-1.5 text-[11px] font-semibold rounded-lg text-zinc-400 flex items-center justify-center gap-1 transition">
+        <span>Live HUD</span>
+        <span id="liveHandBadge" class="hidden px-1 py-0.2 rounded-full text-[9px] bg-emerald-500/20 text-emerald-400 font-bold">#1</span>
       </button>
-      <button id="tabBtnArchive" onclick="switchTab('archive')" class="py-1.5 text-xs font-semibold rounded-lg text-zinc-400 flex items-center justify-center gap-1.5 transition">
+      <button id="tabBtnHands" onclick="switchTab('hands')" class="py-1.5 text-[11px] font-semibold rounded-lg text-zinc-400 flex items-center justify-center gap-1 transition">
+        <span>Lịch sử ván</span>
+        <span id="handsCountBadge" class="px-1 rounded-full text-[9px] bg-zinc-800 text-zinc-300">0</span>
+      </button>
+      <button id="tabBtnArchive" onclick="switchTab('archive')" class="py-1.5 text-[11px] font-semibold rounded-lg text-zinc-400 flex items-center justify-center gap-1 transition">
         <span>Lịch sử bàn</span>
-        <span id="archiveCountBadge" class="px-1.5 rounded-full text-[10px] bg-zinc-800 text-zinc-300">0</span>
+        <span id="archiveCountBadge" class="px-1 rounded-full text-[9px] bg-zinc-800 text-zinc-300">0</span>
       </button>
     </div>
   </header>
@@ -78,23 +81,12 @@
     <div id="activeSessionSummary" class="hidden mb-4 space-y-2.5">
       <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
         <span class="text-zinc-400">Bắt đầu: <strong class="text-zinc-200" id="tableCreatedAtText">--:--</strong></span>
-        <button onclick="switchTab('live')" class="text-emerald-400 font-semibold flex items-center gap-1 active:scale-95">
-          <span>● Mở Bàn Live & HUD</span><span>→</span>
-        </button>
+        <span class="text-emerald-400 font-semibold">● Đang diễn ra</span>
       </div>
       <div class="grid grid-cols-3 gap-2">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5">
-          <div class="text-[10px] text-zinc-400 uppercase">Tổng Buy-in</div>
-          <div class="text-lg font-extrabold text-emerald-400 mt-0.5 truncate" id="totalChipsDisplay">0</div>
-        </div>
-        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5">
-          <div class="text-[10px] text-zinc-400 uppercase">Đã Cash-out</div>
-          <div class="text-lg font-extrabold text-amber-400 mt-0.5 truncate" id="totalCashoutDisplay">0</div>
-        </div>
-        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5">
-          <div class="text-[10px] text-zinc-400 uppercase">Lượt Buy-in</div>
-          <div class="text-lg font-extrabold text-zinc-100 mt-0.5" id="totalBuyinsDisplay">0</div>
-        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5"><div class="text-[10px] text-zinc-400 uppercase">Tổng Buy-in</div><div class="text-lg font-extrabold text-emerald-400 mt-0.5 truncate" id="totalChipsDisplay">0</div></div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5"><div class="text-[10px] text-zinc-400 uppercase">Đã Cash-out</div><div class="text-lg font-extrabold text-amber-400 mt-0.5 truncate" id="totalCashoutDisplay">0</div></div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5"><div class="text-[10px] text-zinc-400 uppercase">Lượt Buy-in</div><div class="text-lg font-extrabold text-zinc-100 mt-0.5" id="totalBuyinsDisplay">0</div></div>
       </div>
     </div>
 
@@ -117,7 +109,6 @@
 
   <!-- ==================== TAB 2: BÀN LIVE & POKER HUD ==================== -->
   <section id="liveTableView" class="max-w-md mx-auto px-4 pt-3 hidden">
-    <!-- Trạng thái trống khi chưa tạo bàn -->
     <div id="liveEmptyState" class="text-center py-12 px-4 border border-dashed border-zinc-800 rounded-2xl mt-2">
       <div class="text-3xl mb-2">🎯</div>
       <p class="text-sm font-semibold text-zinc-200">Chưa có bàn Live nào hoạt động</p>
@@ -127,7 +118,6 @@
       </button>
     </div>
 
-    <!-- Giao diện Bàn Live & Ghi Action -->
     <div id="liveActiveContainer" class="hidden space-y-3.5">
       
       <!-- 1. Thanh điều khiển Ván đấu & Vị trí D / SB / BB -->
@@ -157,10 +147,10 @@
             <span class="text-zinc-400 shrink-0">Lượt:</span>
             <strong id="liveCurrentActorName" class="text-white truncate">--</strong>
           </div>
-          <span id="liveBetLevelBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-zinc-800 text-sky-300 shrink-0">Mức cược: BB</span>
+          <span id="liveBetLevelBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 shrink-0">Chưa Bet/Raise</span>
         </div>
 
-        <!-- Thanh chọn vòng cược (Street) + Nút Undo -->
+        <!-- Thanh chọn vòng cược (Street) + Nút Undo / Redo -->
         <div class="pt-1 flex items-center gap-1.5">
           <div id="streetSelector" class="flex-1 grid grid-cols-5 bg-zinc-950 p-1 rounded-xl border border-zinc-800/90 gap-0.5">
             <button type="button" onclick="setStreet('preflop')" data-street="preflop" class="street-btn py-1.5 text-[11px] font-bold rounded-lg bg-emerald-500 text-zinc-950">Preflop</button>
@@ -169,37 +159,48 @@
             <button type="button" onclick="setStreet('river')" data-street="river" class="street-btn py-1.5 text-[11px] font-semibold rounded-lg text-zinc-400">River</button>
             <button type="button" onclick="setStreet('showdown')" data-street="showdown" class="street-btn py-1.5 text-[11px] font-semibold rounded-lg text-zinc-400">SD</button>
           </div>
-          <button id="undoActionBtn" onclick="undoLastAction()" disabled class="px-2.5 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-amber-400 disabled:opacity-35 disabled:pointer-events-none text-xs font-bold active:scale-95 shrink-0" title="Hoàn tác lệnh vừa bấm">
-            ↶ Undo
-          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="undoActionBtn" onclick="undoLastAction()" disabled class="px-2 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-amber-400 disabled:opacity-35 disabled:pointer-events-none text-xs font-bold active:scale-95" title="Hoàn tác lệnh vừa bấm">
+              ↶
+            </button>
+            <button id="redoActionBtn" onclick="redoLastAction()" disabled class="px-2 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-sky-400 disabled:opacity-35 disabled:pointer-events-none text-xs font-bold active:scale-95" title="Làm lại thao tác vừa Undo">
+              ↷
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- 2. Danh sách người chơi theo thứ tự hành động & Nút ghi Action 1 chạm -->
       <div class="space-y-2" id="livePlayersActionList"></div>
 
-      <!-- 3. Nhật ký Action ván hiện tại (Bấm vào để Sửa hoặc Xóa lệnh) -->
+      <!-- 3. Nhật ký ván hiện tại (Gọn gàng, có nút mở nhanh sang tab Lịch sử ván) -->
       <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3">
         <div class="flex items-center justify-between mb-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
-            <span>📝 Nhật ký ván hiện tại</span>
+            <span>📝 Ván hiện tại</span>
             <span id="currentHandActionCount" class="text-[10px] px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-400 font-normal">0 lệnh</span>
           </h3>
-          <span class="text-[10px] text-zinc-500">Chạm vào dòng để sửa/xóa</span>
+          <button type="button" onclick="switchTab('hands')" class="text-[11px] font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1">
+            <span>Xem tất cả ván</span><span>→</span>
+          </button>
         </div>
-        <div id="currentHandActionsLog" class="divide-y divide-zinc-800/80 text-xs max-h-52 overflow-y-auto">
-          <p class="text-zinc-500 text-[11px] py-2 text-center">Chưa có hành động nào trong ván này. Chọn nút trên thẻ người chơi để ghi nhận.</p>
+        <div id="currentHandActionsLog" class="divide-y divide-zinc-800/80 text-xs max-h-44 overflow-y-auto">
+          <p class="text-zinc-500 text-[11px] py-2 text-center">Chưa có hành động nào trong ván này.</p>
         </div>
       </div>
 
-      <!-- 4. Bảng tổng hợp 6 chỉ số HUD toàn bàn -->
+      <!-- 4. Bảng tổng hợp 6 chỉ số HUD (Có công tắc chuyển Bàn này / Tích lũy nhiều bàn) -->
       <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3">
-        <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
           <div>
             <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">📊 Bảng chỉ số Poker HUD</h3>
-            <p class="text-[10px] text-zinc-500">Tự động cập nhật theo thời gian thực</p>
+            <p class="text-[10px] text-zinc-500" id="hudTotalHandsLabel">0 ván đã ghi</p>
           </div>
-          <span class="text-[10px] text-zinc-400 bg-zinc-950 px-2 py-1 rounded-lg border border-zinc-800" id="hudTotalHandsLabel">0 ván đã ghi</span>
+          <!-- Bộ chuyển đổi chế độ xem HUD -->
+          <div class="flex bg-zinc-950 p-0.5 rounded-lg border border-zinc-800 text-[10px]">
+            <button type="button" id="hudScopeSessionBtn" onclick="setHudScope('session')" class="px-2 py-1 rounded-md font-bold bg-zinc-800 text-white transition">Bàn này</button>
+            <button type="button" id="hudScopeCareerBtn" onclick="setHudScope('career')" class="px-2 py-1 rounded-md font-semibold text-zinc-400 transition">Nhiều bàn</button>
+          </div>
         </div>
         <div class="overflow-x-auto no-scrollbar -mx-1 px-1">
           <table class="w-full text-left border-collapse text-[11px]">
@@ -231,12 +232,65 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 3: LỊCH SỬ BÀN (ARCHIVE) ==================== -->
-  <section id="archiveView" class="max-w-md mx-auto px-4 pt-3 hidden">
+  <!-- ==================== TAB 3: LỊCH SỬ CÁC VÁN BÀI (HAND HISTORY) ==================== -->
+  <section id="handsHistoryView" class="max-w-md mx-auto px-4 pt-3 hidden">
+    <div id="handsEmptyState" class="text-center py-12 px-4 border border-dashed border-zinc-800 rounded-2xl mt-2">
+      <div class="text-3xl mb-2">📜</div>
+      <p class="text-sm font-medium text-zinc-300">Chưa có ván bài nào được ghi nhận</p>
+      <p class="text-xs text-zinc-500 mt-1">Các ván bài bạn ghi nhận trong tab <strong>Live HUD</strong> sẽ được lưu chi tiết từng vòng tại đây.</p>
+    </div>
+
+    <div id="handsActiveContainer" class="hidden space-y-3">
+      <!-- Thanh lọc & thống kê nhanh -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-white">📜 Nhật ký các ván bài</h2>
+          <p class="text-[11px] text-zinc-400" id="handsHistorySummaryText">0 ván trong bàn hiện tại</p>
+        </div>
+        <select id="handsPlayerFilter" onchange="renderHandsHistoryTab()" class="bg-zinc-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 max-w-[140px]">
+          <option value="ALL">Tất cả người chơi</option>
+        </select>
+      </div>
+
+      <!-- Danh sách thẻ từng ván bài -->
+      <div id="handsHistoryList" class="space-y-2.5"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: LỊCH SỬ BÀN & TỔNG HỢP HUD NHIỀU BÀN ==================== -->
+  <section id="archiveView" class="max-w-md mx-auto px-4 pt-3 hidden space-y-3">
+    <!-- Thẻ Tổng hợp HUD xuyên suốt nhiều bàn (Career HUD) -->
+    <div id="careerHudCard" class="hidden bg-zinc-900 border border-emerald-500/30 rounded-2xl p-3">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">🏆 Kho dữ liệu HUD tích lũy nhiều bàn</h3>
+          <p class="text-[10px] text-zinc-400" id="careerHudSubtitle">Tự động lưu khi kết thúc mỗi bàn & dùng cho các bàn sau</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto no-scrollbar -mx-1 px-1">
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead>
+            <tr class="border-b border-zinc-800 text-zinc-400">
+              <th class="py-1.5 pr-2 font-semibold">Người chơi</th>
+              <th class="py-1.5 px-1 text-center font-semibold">Bàn</th>
+              <th class="py-1.5 px-1 text-center font-semibold">Ván</th>
+              <th class="py-1.5 px-1 text-center font-semibold text-sky-400">VPIP</th>
+              <th class="py-1.5 px-1 text-center font-semibold text-emerald-400">PFR</th>
+              <th class="py-1.5 px-1 text-center font-semibold text-purple-400">3-Bet</th>
+              <th class="py-1.5 px-1 text-center font-semibold text-amber-400">AF</th>
+              <th class="py-1.5 px-1 text-center font-semibold text-rose-400">C-Bet</th>
+              <th class="py-1.5 pl-1 text-center font-semibold text-zinc-200">WTSD</th>
+            </tr>
+          </thead>
+          <tbody id="careerHudTableBody" class="divide-y divide-zinc-800/60"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div id="archiveEmptyState" class="text-center py-12 px-4 border border-dashed border-zinc-800 rounded-2xl mt-2">
       <div class="text-3xl mb-2">📦</div>
       <p class="text-sm font-medium text-zinc-300">Chưa có bàn nào được đóng gói</p>
-      <p class="text-xs text-zinc-500 mt-1">Khi kết thúc bàn, toàn bộ dữ liệu chip và chỉ số HUD sẽ được lưu tại đây.</p>
+      <p class="text-xs text-zinc-500 mt-1">Khi kết thúc bàn, toàn bộ dữ liệu chip và chỉ số HUD sẽ được lưu vào đây và cộng dồn cho tương lai.</p>
     </div>
     <div id="archivedSessionsList" class="space-y-3"></div>
   </section>
@@ -267,9 +321,12 @@
       </div>
       <div class="overflow-y-auto space-y-4 flex-1">
         <div id="batchRosterGrid" class="grid grid-cols-2 gap-2"></div>
-        <div class="flex gap-2">
-          <input type="text" id="batchNewPlayerInput" placeholder="Tên khách mới..." class="flex-1 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
-          <button type="button" onclick="addNewPlayerToBatch()" class="bg-zinc-800 text-emerald-400 font-semibold text-xs px-3.5 py-2 rounded-xl">+ Thêm</button>
+        <div>
+          <div class="flex gap-2">
+            <input type="text" id="batchNewPlayerInput" oninput="clearBatchDuplicateWarning()" onkeydown="if(event.key==='Enter'){event.preventDefault();addNewPlayerToBatch();}" placeholder="Tên khách mới (không trùng)..." class="flex-1 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white transition" />
+            <button type="button" onclick="addNewPlayerToBatch()" class="bg-zinc-800 text-emerald-400 font-semibold text-xs px-3.5 py-2 rounded-xl active:scale-95">+ Thêm</button>
+          </div>
+          <p id="batchDuplicateError" class="hidden text-[11px] text-rose-400 font-semibold mt-1.5">⚠️ Tên này đã tồn tại! Vui lòng nhập một tên khác không trùng.</p>
         </div>
         <div>
           <label class="block text-xs text-zinc-400 mb-1.5">Buy-in đồng bộ mỗi người *</label>
@@ -297,7 +354,8 @@
           <p id="maxPlayerNotice" class="hidden text-[11px] text-amber-400 mt-1.5">⚠️ Bàn đã đủ tối đa 10/10 người.</p>
         </div>
         <div id="newPlayerNameGroup" class="hidden">
-          <input type="text" id="newPlayerNameInput" placeholder="Tên người chơi mới..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-3 text-sm text-white" />
+          <input type="text" id="newPlayerNameInput" oninput="clearBuyinDuplicateWarning()" placeholder="Tên người chơi mới (không trùng)..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-3 text-sm text-white transition" />
+          <p id="buyinDuplicateError" class="hidden text-[11px] text-rose-400 font-semibold mt-1.5">⚠️ Tên này đã tồn tại! Vui lòng nhập tên khác không trùng.</p>
         </div>
         <div>
           <input type="number" id="chipAmountInput" inputmode="numeric" placeholder="Nhập số chip..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-3 text-lg font-bold text-emerald-400" />
@@ -320,7 +378,10 @@
       </div>
       <form onsubmit="handleEditSubmit(event)" class="space-y-3">
         <input type="hidden" id="editPlayerId" />
-        <input type="text" id="editPlayerName" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+        <div>
+          <input type="text" id="editPlayerName" oninput="clearEditDuplicateWarning()" required class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
+          <p id="editDuplicateError" class="hidden text-[11px] text-rose-400 font-semibold mt-1">⚠️ Tên này trùng với người chơi khác!</p>
+        </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="text-[10px] text-zinc-400 ml-1">Tổng chip Buy-in</label>
@@ -377,12 +438,12 @@
       <div id="endTablePlayersContainer" class="overflow-y-auto space-y-2.5 flex-1"></div>
       <div class="pt-4 mt-3 border-t border-zinc-800 flex gap-2.5">
         <button type="button" onclick="closeModal('endTableModal')" class="w-1/3 bg-zinc-800 text-zinc-300 font-semibold text-sm py-3 rounded-xl">Hủy</button>
-        <button type="button" onclick="confirmEndTable()" class="w-2/3 bg-rose-500 text-white font-bold text-sm py-3 rounded-xl">Xác nhận & Đóng gói</button>
+        <button type="button" onclick="confirmEndTable()" class="w-2/3 bg-rose-500 text-white font-bold text-sm py-3 rounded-xl">Xác nhận & Lưu HUD</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 6: Chi tiết bàn đã đóng gói (Hỗ trợ Chỉnh sửa Cash-out cân bằng chip + Copy Data chuẩn hóa) -->
+  <!-- Modal 6: Chi tiết bàn đã đóng gói -->
   <div id="sessionDetailModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
     <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[92vh] flex flex-col" style="padding-bottom:calc(env(safe-area-inset-bottom) + 20px);">
       <div class="flex items-center justify-between mb-3">
@@ -400,13 +461,11 @@
 
       <div id="detailModalContent" class="overflow-y-auto space-y-2.5 flex-1 text-xs"></div>
 
-      <!-- Thanh nút lưu khi đang ở chế độ chỉnh sửa chip lịch sử -->
       <div id="detailEditSaveBar" class="hidden pt-3 mt-2 border-t border-zinc-800 flex gap-2">
         <button type="button" onclick="toggleArchiveEditMode(false)" class="w-1/3 bg-zinc-800 text-zinc-300 font-semibold text-xs py-3 rounded-xl">Hủy sửa</button>
         <button type="button" onclick="saveArchiveCashoutEdits()" class="w-2/3 bg-amber-500 text-zinc-950 font-bold text-xs py-3 rounded-xl">💾 Lưu cân bằng chip</button>
       </div>
 
-      <!-- Thanh nút chức năng mặc định: GitHub | Copy Data | Copy gửi nhóm -->
       <div id="detailDefaultActionBar" class="pt-3 mt-2 border-t border-zinc-800 grid grid-cols-3 gap-2">
         <button type="button" id="detailSyncBtn" class="bg-sky-500/15 border border-sky-500/30 text-sky-400 font-semibold text-xs py-3 rounded-xl active:scale-95">
           ☁️ GitHub
@@ -421,43 +480,65 @@
     </div>
   </div>
 
-  <!-- Modal 7: Cấu hình GitHub -->
+  <!-- Modal 7: Cấu hình GitHub & Sao lưu file HUD -->
   <div id="githubModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
     <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5" style="padding-bottom:calc(env(safe-area-inset-bottom) + 20px);">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-white">☁️ Cấu hình GitHub</h3>
+        <h3 class="text-base font-bold text-white">☁️ Đồng bộ & Sao lưu dữ liệu HUD</h3>
         <button onclick="closeModal('githubModal')" class="text-zinc-400 p-1 text-lg">✕</button>
       </div>
       <div class="space-y-3">
         <div class="grid grid-cols-2 gap-2">
           <input type="text" id="ghOwnerInput" placeholder="Username" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white" />
+          <input type="text" id="ghRepoInput" placeholder="Repository" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white" />
+        </div>
+        <input type="password" id="ghTokenInput" placeholder="github_pat_..." class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white" />
+        <div id="ghStatusMsg" class="hidden text-xs p-2.5 rounded-lg"></div>
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" onclick="closeModal('githubModal')" class="w-1/3 bg-zinc-800 text-zinc-300 font-semibold text-xs py-3 rounded-xl">Đóng</button>
+          <button type="button" onclick="saveGithubConfigOnly()" class="w-2/3 bg-sky-500 text-zinc-950 font-bold text-xs py-3 rounded-xl">Lưu cấu hình GitHub</button>
+        </div>
+        <!-- Xuất / Nhập file JSON HUD thủ công để mang sang máy khác -->
+        <div class="pt-3 border-t border-zinc-800 space-y-2">
+          <p class="text-[11px] text-zinc-400 font-semibold">File dữ liệu HUD ngoại tuyến (.json):</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="exportAllHudDataFile()" class="bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-xs py-2.5 rounded-xl active:scale-95">
+              ⬇️ Tải file HUD
+            </button>
+            <label class="bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-xs py-2.5 rounded-xl text-center cursor-pointer active:scale-95">
+              ⬆️ Nạp file HUD
+              <input type="file" accept=".json,application/json" onchange="importAllHudDataFile(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal 8: Sắp xếp chỗ ngồi & Chọn Dealer (D) đầu tiên -->
-  <div id="seatAndDealerModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm">
-    <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[92vh] flex flex-col" style="padding-bottom:calc(env(safe-area-inset-bottom) + 20px);">
+  <div id="seatAndDealerModal" class="fixed inset-0 z-[70] hidden items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm">
+    <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[92vh] flex flex-col shadow-2xl" style="padding-bottom:calc(env(safe-area-inset-bottom) + 20px);">
       <div class="flex items-center justify-between mb-2">
         <div>
           <h3 class="text-base font-bold text-white">🪑 Sắp xếp ghế & Chọn Dealer (D)</h3>
-          <p class="text-[11px] text-zinc-400">Xếp thứ tự ngồi theo chiều kim đồng hồ và chọn D đầu tiên</p>
+          <p class="text-[11px] text-zinc-400">Đổi vị trí ghế theo chiều kim đồng hồ và chọn D đầu tiên</p>
         </div>
-        <button onclick="closeModal('seatAndDealerModal')" class="text-zinc-400 p-1 text-lg">✕</button>
+        <button type="button" onclick="closeModal('seatAndDealerModal')" class="text-zinc-400 p-1 text-lg">✕</button>
       </div>
 
-      <!-- Tóm tắt trực quan D / SB / BB -->
       <div id="seatSetupPreviewBanner" class="mb-3 p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs flex items-center justify-between"></div>
-
-      <!-- Danh sách ghế có nút ↑ / ↓ và chọn D -->
       <div id="seatSetupList" class="space-y-2 overflow-y-auto flex-1 pr-0.5"></div>
 
       <div class="pt-4 mt-3 border-t border-zinc-800 flex gap-2.5">
         <button type="button" onclick="closeModal('seatAndDealerModal')" class="w-1/3 bg-zinc-800 text-zinc-300 font-semibold text-xs py-3 rounded-xl">Đóng</button>
         <button type="button" onclick="confirmSeatAndDealerSetup()" class="w-2/3 bg-emerald-500 text-zinc-950 font-extrabold text-xs py-3 rounded-xl shadow-lg shadow-emerald-500/20">
-          ✓ Xác nhận vị trí & Bắt đầu ván
+          ✓ Xong / Áp dụng
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 9: Chỉnh sửa / Xóa một Action đã ghi nhận -->
+  <!-- Modal 9: Chỉnh sửa / Xóa một Action đã ghi nhận (Hỗ trợ cả ván cũ lẫn ván hiện tại) -->
   <div id="editActionModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
     <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5" style="padding-bottom:calc(env(safe-area-inset-bottom) + 20px);">
       <div class="flex items-center justify-between mb-3">
@@ -467,6 +548,7 @@
         </div>
         <button onclick="closeModal('editActionModal')" class="text-zinc-400 p-1 text-lg">✕</button>
       </div>
+      <input type="hidden" id="editActionHandNumber" />
       <input type="hidden" id="editActionId" />
       <div class="space-y-3">
         <div>
@@ -485,7 +567,7 @@
     </div>
   </div>
 
-  <!-- Modal 10: Xác nhận nội bộ (thay thế confirm() bị cấm) -->
+  <!-- Modal 10: Xác nhận nội bộ -->
   <div id="confirmDialogModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm px-4">
     <div class="bg-zinc-900 border border-zinc-800 w-full max-w-sm rounded-2xl p-5 space-y-4">
       <h3 class="text-base font-bold text-white" id="confirmDialogTitle">Xác nhận</h3>
@@ -497,132 +579,128 @@
     </div>
   </div>
 
+  <!-- Modal 11: Chọn người ăn Pot khi kết thúc ván -->
+  <div id="potWinnerModal" class="fixed inset-0 z-[75] hidden items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm">
+    <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[90vh] flex flex-col shadow-2xl" style="padding-bottom:calc(env(safe-area-inset-bottom) + 20px);">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h3 class="text-base font-bold text-white" id="potWinnerModalTitle">🏆 Chọn người ăn Pot</h3>
+          <p class="text-[11px] text-zinc-400" id="potWinnerModalSubtitle">Chọn 1 người thắng hoặc chọn nhiều người nếu hòa (Split Pot)</p>
+        </div>
+        <button type="button" onclick="cancelPotWinnerSelection()" class="text-zinc-400 p-1 text-lg" title="Hoàn tác lệnh cuối">✕</button>
+      </div>
+
+      <div id="potWinnerCandidatesList" class="space-y-2 overflow-y-auto flex-1 my-2"></div>
+
+      <div class="pt-3 mt-1 border-t border-zinc-800 flex gap-2.5">
+        <button type="button" onclick="cancelPotWinnerSelection()" class="w-1/3 bg-zinc-800 text-zinc-300 font-semibold text-xs py-3 rounded-xl active:scale-95">
+          ↶ Hoàn tác
+        </button>
+        <button type="button" id="confirmPotWinnerBtn" onclick="confirmPotWinnerSelection()" class="w-2/3 bg-emerald-500 text-zinc-950 font-extrabold text-xs py-3 rounded-xl shadow-lg shadow-emerald-500/20 active:scale-95">
+          Xác nhận & Sang ván mới →
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==================== HẰNG SỐ & TIỆN ÍCH CƠ BẢN ====================
     const MAX_PLAYERS = 10;
-    const STORAGE_KEY = 'poker_manager_v6';
+    const STORAGE_KEY = 'poker_manager_v7';
+    const LEGACY_STORAGE_KEY = 'poker_manager_v6';
     const GH_KEY = 'poker_github_config_v1';
     const GH_FILE = 'poker-history.json';
     const DEFAULT_ROSTER = ["Anh Tuấn", "Bin", "Tuấn Con", "Em Hiếu", "Chị Thu", "Tiến Minh", "Anh Cá", "Huy", "Liệu", "Khoa", "Phúc"];
     const SHORTCUTS = [100, 200, 300, 400, 600, 1000, 2000];
-
-    const STREET_LABELS = {
-      preflop: 'Preflop',
-      flop: 'Flop',
-      turn: 'Turn',
-      river: 'River',
-      showdown: 'Showdown'
-    };
-
-    const ACTION_LABELS = {
-      fold: 'Fold',
-      check: 'Check',
-      call: 'Call',
-      bet: 'Bet',
-      cbet: 'C-Bet',
-      raise: 'Raise',
-      '3bet': '3-Bet',
-      '4bet': '4-Bet',
-      '5bet': '5-Bet',
-      '6bet': '6-Bet',
-      allin: 'All-in',
-      showdown: 'Showdown (WTSD)'
-    };
-
-    const AGGRESSIVE_ACTIONS = ['bet', 'cbet', 'raise', '3bet', '4bet', '5bet', '6bet', 'allin'];
-    const PREFLOP_RAISE_ACTIONS = ['raise', '3bet', '4bet', '5bet', '6bet', 'allin'];
     const STREET_SEQUENCE = ['preflop', 'flop', 'turn', 'river', 'showdown'];
-    const BET_LEVEL_NAMES = {
-      0: 'Chưa Bet/Raise',
-      1: 'Mức 1 (Bet/Raise)',
-      2: 'Mức 2 (3-Bet)',
-      3: 'Mức 3 (4-Bet)',
-      4: 'Mức 4 (5-Bet)',
-      5: 'Mức 5 (6-Bet Max)'
+    const STREET_LABELS = { preflop: 'Preflop', flop: 'Flop', turn: 'Turn', river: 'River', showdown: 'Showdown' };
+    const ACTION_LABELS = { fold: 'Fold', check: 'Check', call: 'Call', bet: 'Bet', raise: 'Raise', allin: 'All-in', showdown: 'Showdown' };
+    const ACTION_COLORS = {
+      fold: 'text-zinc-400',
+      check: 'text-sky-400',
+      call: 'text-emerald-400',
+      bet: 'text-amber-400',
+      raise: 'text-rose-400',
+      allin: 'text-purple-400',
+      showdown: 'text-indigo-400'
     };
 
+    const normalizeName = s => String(s || '').trim().replace(/\s+/g, ' ');
+    const nameKey = s => normalizeName(s).toLowerCase();
     const sortVi = arr => [...arr].sort((a, b) => a.localeCompare(b, 'vi', { sensitivity: 'base' }));
     const fmt = n => Number(n).toLocaleString('en-US');
     const nowFull = () => `${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} - ${new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
     const nowShort = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     const esc = s => { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; };
+    const openModal = id => { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } };
+    const closeModal = id => { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } };
 
-    const openModal = id => { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); };
-    const closeModal = id => { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); };
-
-    // Thông báo Toast gọn nhẹ thay alert()
-    function showToast(message, type = 'info') {
+    function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
+      if (!container) return;
       const el = document.createElement('div');
-      const styles = {
-        success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
-        warn: 'bg-amber-950/95 border-amber-500/40 text-amber-200',
-        info: 'bg-zinc-900/95 border-zinc-700 text-zinc-100'
-      };
-      el.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-200 ${styles[type] || styles.info}`;
-      el.textContent = message;
+      const cls = type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+        : type === 'warn'
+          ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+          : 'bg-zinc-900/95 border-zinc-700 text-zinc-200';
+      el.className = `px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${cls}`;
+      el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(() => el.remove(), 220);
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 300);
       }, 2400);
     }
 
-    // Hộp thoại xác nhận tùy chỉnh thay confirm()
-    function showConfirm(title, message, onConfirm) {
+    function showConfirmDialog(title, message, onConfirm) {
       document.getElementById('confirmDialogTitle').textContent = title;
       document.getElementById('confirmDialogMessage').textContent = message;
       const okBtn = document.getElementById('confirmDialogOkBtn');
       const cancelBtn = document.getElementById('confirmDialogCancelBtn');
-      const cleanup = () => closeModal('confirmDialogModal');
-      cancelBtn.onclick = cleanup;
+      cancelBtn.onclick = () => closeModal('confirmDialogModal');
       okBtn.onclick = () => {
-        cleanup();
-        onConfirm();
+        closeModal('confirmDialogModal');
+        if (typeof onConfirm === 'function') onConfirm();
       };
       openModal('confirmDialogModal');
     }
 
-    // Copy Clipboard tương thích tốt cả trên iOS Safari / WebView / iFrame
-    function copyTextToClipboard(text, successMsg = 'Đã copy vào clipboard!') {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
-      } else {
-        fallbackCopy(text, successMsg);
-      }
-    }
-
-    function fallbackCopy(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg, 'success');
-      } catch (e) {
-        showToast('Không thể copy tự động trên trình duyệt này.', 'error');
-      }
-      document.body.removeChild(ta);
-    }
-
-    // ==================== TRẠNG THÁI ỨNG DỤNG ====================
+    // ==================== TRẠNG THÁI ỨNG DỤNG & KHO DỮ LIỆU HUD NHIỀU BÀN ====================
     let state = {
       currentTable: null,
       archivedSessions: [],
-      roster: sortVi(DEFAULT_ROSTER)
+      roster: sortVi(DEFAULT_ROSTER),
+      careerHud: {} // Key: nameKey(playerName) -> { name, sessionsCount, handsPlayed, vpipCount, pfrCount, threeBetOpp, threeBetCount, postflopAgg, postflopCalls, cbetOpp, cbetCount, sawFlopCount, wtsdCount }
     };
     let activeTab = 'current';
-    let batchSelected = []; // Giữ mảng theo đúng thứ tự người dùng bấm chọn ghế
-    let currentEditingSessionId = null;
-    let isArchiveEditMode = false;
+    let hudDisplayScope = 'session'; // 'session' | 'career'
+    let batchSelected = [];
     let draftSeatOrderIds = [];
     let draftDealerPlayerId = null;
+    let selectedPotWinnerIds = new Set();
+    let undoStack = [];
+    let redoStack = [];
+
+    function createEmptyHand(handNumber, dealerPlayerId = null) {
+      return {
+        handNumber,
+        dealerPlayerId,
+        handEnded: false,
+        winReason: '',
+        winners: [],
+        isSplitPot: false,
+        actions: []
+      };
+    }
+
+    function pushUndoSnapshot() {
+      if (!state.currentTable) return;
+      ensureTableHudStructure(state.currentTable);
+      undoStack.push(JSON.parse(JSON.stringify(state.currentTable.live)));
+      if (undoStack.length > 60) undoStack.shift();
+      redoStack = [];
+    }
 
     function ensureTableHudStructure(tbl) {
       if (!tbl) return;
@@ -631,78 +709,165 @@
           handNumber: 1,
           dealerIndex: 0,
           currentStreet: 'preflop',
-          hands: [
-            {
-              handNumber: 1,
-              dealerPlayerId: tbl.players[0]?.id || null,
-              handEnded: false,
-              winReason: '',
-              actions: []
-            }
-          ]
+          hands: [createEmptyHand(1, tbl.players[0]?.id || null)]
         };
       }
       if (!Array.isArray(tbl.live.hands) || tbl.live.hands.length === 0) {
-        tbl.live.hands = [{
-          handNumber: tbl.live.handNumber || 1,
-          dealerPlayerId: tbl.players[0]?.id || null,
-          handEnded: false,
-          winReason: '',
-          actions: []
-        }];
+        tbl.live.hands = [createEmptyHand(tbl.live.handNumber || 1, tbl.players[0]?.id || null)];
       }
     }
 
-    function renderShortcuts(containerId, inputId) {
-      document.getElementById(containerId).innerHTML = `<div class="grid grid-cols-4 gap-1.5">` +
-        SHORTCUTS.map(v => `<button type="button" onclick="addVal('${inputId}',${v})" class="bg-zinc-800 active:scale-95 text-zinc-200 text-xs font-semibold py-2 rounded-lg">+${v}</button>`).join('') +
-        `<button type="button" onclick="clr('${inputId}')" class="bg-rose-500/15 border border-rose-500/20 active:scale-95 text-rose-400 text-xs font-semibold py-2 rounded-lg">Xóa</button></div>`;
+    function formatHudPercentages(st) {
+      const pct = (num, den) => (den > 0 ? Math.round((num / den) * 100) + '%' : '--');
+      return {
+        ...st,
+        vpipPct: pct(st.vpipCount, st.handsPlayed),
+        pfrPct: pct(st.pfrCount, st.handsPlayed),
+        threeBetPct: pct(st.threeBetCount, st.threeBetOpp),
+        afVal: st.postflopCalls > 0
+          ? (st.postflopAgg / st.postflopCalls).toFixed(1)
+          : (st.postflopAgg > 0 ? st.postflopAgg.toFixed(1) : '--'),
+        cbetPct: pct(st.cbetCount, st.cbetOpp),
+        wtsdPct: pct(st.wtsdCount, st.sawFlopCount)
+      };
     }
-    const addVal = (id, v) => { const el = document.getElementById(id); el.value = (parseInt(el.value, 10) || 0) + v; el.classList.remove('border-rose-500'); };
-    const clr = id => { const el = document.getElementById(id); el.value = ''; el.classList.remove('border-rose-500'); el.focus(); };
+
+    // Xây dựng lại kho HUD tích lũy nhiều bàn từ toàn bộ archivedSessions (đảm bảo không bao giờ lệch hoặc cộng trùng)
+    function rebuildCareerHudFromArchives() {
+      const map = {};
+      state.archivedSessions.forEach(session => {
+        const players = session.players || [];
+        players.forEach(p => {
+          const hs = p.hudStats;
+          if (!hs || !hs.handsPlayed) return;
+          const k = nameKey(p.name);
+          if (!map[k]) {
+            map[k] = {
+              name: p.name,
+              sessionsCount: 0,
+              handsPlayed: 0,
+              vpipCount: 0,
+              pfrCount: 0,
+              threeBetOpp: 0,
+              threeBetCount: 0,
+              postflopAgg: 0,
+              postflopCalls: 0,
+              cbetOpp: 0,
+              cbetCount: 0,
+              sawFlopCount: 0,
+              wtsdCount: 0
+            };
+          }
+          map[k].name = p.name;
+          map[k].sessionsCount += 1;
+          map[k].handsPlayed += (hs.handsPlayed || 0);
+          map[k].vpipCount += (hs.vpipCount || 0);
+          map[k].pfrCount += (hs.pfrCount || 0);
+          map[k].threeBetOpp += (hs.threeBetOpp || 0);
+          map[k].threeBetCount += (hs.threeBetCount || 0);
+          map[k].postflopAgg += (hs.postflopAgg || 0);
+          map[k].postflopCalls += (hs.postflopCalls || 0);
+          map[k].cbetOpp += (hs.cbetOpp || 0);
+          map[k].cbetCount += (hs.cbetCount || 0);
+          map[k].sawFlopCount += (hs.sawFlopCount || 0);
+          map[k].wtsdCount += (hs.wtsdCount || 0);
+        });
+      });
+      Object.keys(map).forEach(k => {
+        map[k] = formatHudPercentages(map[k]);
+      });
+      state.careerHud = map;
+    }
 
     function loadState() {
       try {
-        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        const s = JSON.parse(raw || 'null');
         if (s) {
           state.currentTable = s.currentTable || null;
           if (state.currentTable) ensureTableHudStructure(state.currentTable);
           state.archivedSessions = s.archivedSessions || [];
-          state.roster = sortVi(Array.from(new Set([...DEFAULT_ROSTER, ...(s.roster || [])])));
+          state.roster = sortVi(Array.from(new Set([...DEFAULT_ROSTER, ...(s.roster || [])].map(normalizeName))));
+          rebuildCareerHudFromArchives();
         }
-      } catch (e) {
-        console.error('Lỗi đọc localStorage:', e);
-      }
+      } catch (e) {}
       render();
     }
 
     const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
-    // ==================== CHUYỂN TAB ====================
+    // ==================== ĐIỀU HƯỚNG TAB ====================
     function switchTab(tab) {
       activeTab = tab;
       document.getElementById('currentTableView').classList.toggle('hidden', tab !== 'current');
       document.getElementById('liveTableView').classList.toggle('hidden', tab !== 'live');
+      document.getElementById('handsHistoryView').classList.toggle('hidden', tab !== 'hands');
       document.getElementById('archiveView').classList.toggle('hidden', tab !== 'archive');
       document.getElementById('bottomActionBar').classList.toggle('hidden', tab !== 'current');
 
-      document.getElementById('tabBtnCurrent').className = `py-1.5 text-xs rounded-lg transition ${tab === 'current' ? 'font-bold bg-zinc-800 text-white' : 'font-semibold text-zinc-400'}`;
-      document.getElementById('tabBtnLive').className = `py-1.5 text-xs rounded-lg flex items-center justify-center gap-1 transition ${tab === 'live' ? 'font-bold bg-zinc-800 text-emerald-400' : 'font-semibold text-zinc-400'}`;
-      document.getElementById('tabBtnArchive').className = `py-1.5 text-xs rounded-lg flex items-center justify-center gap-1.5 transition ${tab === 'archive' ? 'font-bold bg-zinc-800 text-white' : 'font-semibold text-zinc-400'}`;
+      const baseCls = 'py-1.5 text-[11px] rounded-lg transition';
+      document.getElementById('tabBtnCurrent').className = `${baseCls} ${tab === 'current' ? 'font-bold bg-zinc-800 text-white' : 'font-semibold text-zinc-400'}`;
+      document.getElementById('tabBtnLive').className = `${baseCls} flex items-center justify-center gap-1 ${tab === 'live' ? 'font-bold bg-zinc-800 text-white' : 'font-semibold text-zinc-400'}`;
+      document.getElementById('tabBtnHands').className = `${baseCls} flex items-center justify-center gap-1 ${tab === 'hands' ? 'font-bold bg-zinc-800 text-white' : 'font-semibold text-zinc-400'}`;
+      document.getElementById('tabBtnArchive').className = `${baseCls} flex items-center justify-center gap-1 ${tab === 'archive' ? 'font-bold bg-zinc-800 text-white' : 'font-semibold text-zinc-400'}`;
       render();
     }
 
-    // ==================== TẠO BÀN CHƠI MỚI ====================
+    function setHudScope(scope) {
+      hudDisplayScope = scope;
+      document.getElementById('hudScopeSessionBtn').className = `px-2 py-1 rounded-md transition ${scope === 'session' ? 'font-bold bg-zinc-800 text-white' : 'font-semibold text-zinc-400'}`;
+      document.getElementById('hudScopeCareerBtn').className = `px-2 py-1 rounded-md transition ${scope === 'career' ? 'font-bold bg-emerald-500 text-zinc-950' : 'font-semibold text-zinc-400'}`;
+      renderLiveHudTab();
+    }
+
+    // ==================== KIỂM TRA TRÙNG TÊN NGƯỜI CHƠI ====================
+    function isDuplicatePlayerName(rawName, ignorePlayerId = null) {
+      const k = nameKey(rawName);
+      if (!k) return false;
+      const inRoster = state.roster.some(r => nameKey(r) === k);
+      const inCurrentTable = (state.currentTable?.players || []).some(p => p.id !== ignorePlayerId && nameKey(p.name) === k);
+      // Nếu đang sửa tên chính mình và giữ nguyên tên cũ thì không báo trùng
+      if (ignorePlayerId) {
+        const self = (state.currentTable?.players || []).find(p => p.id === ignorePlayerId);
+        if (self && nameKey(self.name) === k) return false;
+        return inRoster || inCurrentTable;
+      }
+      return inRoster || inCurrentTable;
+    }
+
+    function clearBatchDuplicateWarning() {
+      const inp = document.getElementById('batchNewPlayerInput');
+      const err = document.getElementById('batchDuplicateError');
+      if (inp) inp.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+      if (err) err.classList.add('hidden');
+    }
+
+    function clearBuyinDuplicateWarning() {
+      const inp = document.getElementById('newPlayerNameInput');
+      const err = document.getElementById('buyinDuplicateError');
+      if (inp) inp.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+      if (err) err.classList.add('hidden');
+    }
+
+    function clearEditDuplicateWarning() {
+      const inp = document.getElementById('editPlayerName');
+      const err = document.getElementById('editDuplicateError');
+      if (inp) inp.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+      if (err) err.classList.add('hidden');
+    }
+
+    // ==================== TẠO BÀN HÀNG LOẠT ====================
     function openCreateTableModal() {
       const proceed = () => {
         batchSelected = [];
         document.getElementById('batchNewPlayerInput').value = '';
         document.getElementById('batchBuyinInput').value = '';
+        clearBatchDuplicateWarning();
         renderBatchGrid();
         openModal('createTableModal');
       };
       if (state.currentTable?.players.length) {
-        showConfirm('Tạo bàn mới?', 'Bàn hiện tại chưa đóng gói sẽ bị thay thế. Bạn có chắc muốn tiếp tục?', proceed);
+        showConfirmDialog('Tạo bàn mới?', 'Bàn hiện tại chưa kết thúc sẽ bị thay thế bởi bàn mới. Bạn chắc chắn chứ?', proceed);
       } else {
         proceed();
       }
@@ -710,15 +875,13 @@
 
     function renderBatchGrid() {
       const full = batchSelected.length >= MAX_PLAYERS;
-      document.getElementById('batchSelectedCount').textContent = `Đã chọn: ${batchSelected.length}/${MAX_PLAYERS} (Thứ tự chọn = Ghế ngồi)`;
+      document.getElementById('batchSelectedCount').textContent = `Đã chọn: ${batchSelected.length}/${MAX_PLAYERS} (Thứ tự chọn = Thứ tự ghế)`;
       document.getElementById('batchRosterGrid').innerHTML = sortVi(state.roster).map(name => {
         const seatIdx = batchSelected.indexOf(name);
         const sel = seatIdx !== -1;
         const dis = !sel && full;
-        return `<button type="button" onclick="toggleBatch('${esc(name)}')" ${dis ? 'disabled' : ''} class="flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs font-medium transition ${sel ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : dis ? 'bg-zinc-950/50 border-zinc-800/50 text-zinc-600' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}">
-          <span class="truncate">${esc(name)}</span>
-          <span class="ml-1 text-[11px] font-bold">${sel ? `#${seatIdx + 1}` : '+'}</span>
-        </button>`;
+        const hasCareer = !!state.careerHud[nameKey(name)];
+        return `<button type="button" onclick="toggleBatch('${esc(name)}')" ${dis ? 'disabled' : ''} class="flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs font-medium transition ${sel ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : dis ? 'bg-zinc-950/50 border-zinc-800/50 text-zinc-600' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}"><span class="truncate flex items-center gap-1">${esc(name)}${hasCareer ? '<span class="text-[9px] text-sky-400" title="Đã có dữ liệu HUD">●</span>' : ''}</span><span class="font-bold">${sel ? `#${seatIdx + 1}` : '+'}</span></button>`;
       }).join('');
     }
 
@@ -734,33 +897,40 @@
 
     function addNewPlayerToBatch() {
       const inp = document.getElementById('batchNewPlayerInput');
-      const raw = inp.value.trim();
-      if (!raw) return;
-      const name = state.roster.find(r => r.toLowerCase() === raw.toLowerCase()) || raw;
-      if (!state.roster.includes(name)) {
-        state.roster = sortVi([...state.roster, name]);
-        saveState();
+      const err = document.getElementById('batchDuplicateError');
+      const cleanName = normalizeName(inp.value);
+      if (!cleanName) return;
+
+      // Kiểm tra trùng tên với người cũ (roster hoặc danh sách đang chọn)
+      if (isDuplicatePlayerName(cleanName)) {
+        inp.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+        err.textContent = `⚠️ Tên "${cleanName}" đã tồn tại! Vui lòng nhập tên khác không trùng.`;
+        err.classList.remove('hidden');
+        inp.focus();
+        showToast(`Trùng tên "${cleanName}"! Không thể tạo.`, 'warn');
+        return;
       }
-      if (!batchSelected.includes(name) && batchSelected.length < MAX_PLAYERS) {
-        batchSelected.push(name);
+
+      clearBatchDuplicateWarning();
+      state.roster = sortVi([...state.roster, cleanName]);
+      saveState();
+
+      if (batchSelected.length < MAX_PLAYERS) {
+        batchSelected.push(cleanName);
       }
       inp.value = '';
       renderBatchGrid();
+      showToast(`Đã thêm "${cleanName}" vào danh sách`, 'success');
     }
 
     function confirmCreateTable() {
       const amt = parseInt(document.getElementById('batchBuyinInput').value, 10);
-      if (!batchSelected.length) {
-        showToast('Vui lòng chọn ít nhất 1 người chơi!', 'warn');
-        return;
-      }
+      if (!batchSelected.length) return showToast('Vui lòng chọn ít nhất 1 người chơi!', 'warn');
       if (!amt || amt <= 0) {
         document.getElementById('batchBuyinInput').classList.add('border-rose-500');
-        showToast('Nhập số chip Buy-in hợp lệ!', 'warn');
-        return;
+        return showToast('Vui lòng nhập số chip Buy-in hợp lệ!', 'warn');
       }
-      const num = state.archivedSessions.length + 1;
-      const t = nowShort();
+      const num = state.archivedSessions.length + 1, t = nowShort();
       const players = batchSelected.map((name, i) => ({
         id: `p_${Date.now()}_${i}`,
         seat: i + 1,
@@ -776,92 +946,1147 @@
         tableNumber: num,
         createdAt: nowFull(),
         players,
-        history: [{
-          id: 'h_' + Date.now(),
-          text: `Tạo Bàn #${num} (${players.length} × ${fmt(amt)})`,
-          amount: amt * players.length,
-          type: 'create',
-          time: t
-        }],
+        history: [{ id: 'h_' + Date.now(), text: `Tạo Bàn #${num} (${players.length} × ${fmt(amt)})`, amount: amt * players.length, type: 'create', time: t }],
         live: {
           handNumber: 1,
           dealerIndex: 0,
           currentStreet: 'preflop',
-          hands: [{
-            handNumber: 1,
-            dealerPlayerId: players[0]?.id || null,
-            handEnded: false,
-            winReason: '',
-            actions: []
-          }]
+          hands: [createEmptyHand(1, players[0]?.id || null)]
         }
       };
 
       saveState();
+      undoStack = [];
+      redoStack = [];
       closeModal('createTableModal');
-      // Tự động chuyển sang tab Bàn Live & HUD và mở ngay bảng Sắp xếp chỗ ngồi & Chọn Dealer (D)
       switchTab('live');
       openSeatAndDealerModal();
     }
 
-    // ==================== QUẢN LÝ BUY-IN / EDIT / CASH-OUT ====================
+    function getCurrentHand(tbl) {
+      ensureTableHudStructure(tbl);
+      return tbl.live.hands[tbl.live.hands.length - 1];
+    }
+
+    function setStreet(street) {
+      const tbl = state.currentTable;
+      if (!tbl) return;
+      ensureTableHudStructure(tbl);
+      pushUndoSnapshot();
+      tbl.live.currentStreet = street;
+      saveState();
+      render();
+    }
+
+    function startNewHand(silent = false) {
+      const tbl = state.currentTable;
+      if (!tbl) return;
+      ensureTableHudStructure(tbl);
+      const active = tbl.players.filter(p => p.cashoutChips === null);
+      if (active.length < 2) {
+        if (!silent) showToast('Cần ít nhất 2 người đang ngồi để chia ván mới!', 'warn');
+        return;
+      }
+      if (!silent) pushUndoSnapshot();
+      tbl.live.handNumber += 1;
+      tbl.live.dealerIndex = (tbl.live.dealerIndex + 1) % active.length;
+      tbl.live.currentStreet = 'preflop';
+      tbl.live.hands.push(createEmptyHand(tbl.live.handNumber, active[tbl.live.dealerIndex]?.id || null));
+      saveState();
+      render();
+      if (!silent) showToast(`Ván #${tbl.live.handNumber} • Đã xoay D / SB / BB`, 'success');
+    }
+
+    // ==================== CHỌN NGƯỜI ĂN POT ====================
+    function openPotWinnerModal(candidatePlayers, reasonText) {
+      selectedPotWinnerIds = new Set(candidatePlayers.length === 1 ? [candidatePlayers[0].id] : []);
+      const tbl = state.currentTable;
+      document.getElementById('potWinnerModalTitle').textContent = `🏆 Kết thúc Ván #${tbl?.live?.handNumber || ''} • Chọn người ăn Pot`;
+      document.getElementById('potWinnerModalSubtitle').textContent = reasonText || 'Chọn 1 người thắng hoặc chọn nhiều người nếu hòa';
+      renderPotWinnerModal(candidatePlayers);
+      openModal('potWinnerModal');
+    }
+
+    function togglePotWinnerCandidate(playerId) {
+      const tbl = state.currentTable;
+      if (!tbl) return;
+      if (selectedPotWinnerIds.has(playerId)) {
+        selectedPotWinnerIds.delete(playerId);
+      } else {
+        selectedPotWinnerIds.add(playerId);
+      }
+      const { alivePlayers } = analyzeHandState(tbl);
+      renderPotWinnerModal(alivePlayers);
+    }
+
+    function renderPotWinnerModal(candidatePlayers) {
+      const tbl = state.currentTable;
+      const { posByPlayerId } = getActiveTablePositions(tbl);
+      const count = selectedPotWinnerIds.size;
+
+      document.getElementById('potWinnerCandidatesList').innerHTML = candidatePlayers.map(p => {
+        const isSelected = selectedPotWinnerIds.has(p.id);
+        const pos = (posByPlayerId[p.id] || []).join('/');
+        return `
+          <button type="button" onclick="togglePotWinnerCandidate('${p.id}')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl border text-left transition active:scale-[0.99] ${isSelected ? 'bg-emerald-500/20 border-emerald-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-400">G${p.seat || ''}</span>
+              ${pos ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">${pos}</span>` : ''}
+              <span class="font-bold text-sm truncate">${esc(p.name)}</span>
+            </div>
+            <span class="text-xs font-extrabold ${isSelected ? 'text-emerald-400' : 'text-zinc-500'}">
+              ${isSelected ? (count > 1 ? '🤝 Hòa (Chia Pot)' : '🏆 Ăn Pot') : 'Chọn'}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const btn = document.getElementById('confirmPotWinnerBtn');
+      if (count === 0) {
+        btn.textContent = 'Chọn ít nhất 1 người ăn Pot';
+        btn.className = 'w-2/3 bg-zinc-800 text-zinc-400 font-bold text-xs py-3 rounded-xl';
+      } else if (count === 1) {
+        btn.textContent = '🏆 Xác nhận & Sang ván mới →';
+        btn.className = 'w-2/3 bg-emerald-500 text-zinc-950 font-extrabold text-xs py-3 rounded-xl shadow-lg shadow-emerald-500/20 active:scale-95';
+      } else {
+        btn.textContent = `🤝 Chia Pot (${count} người) & Sang ván mới →`;
+        btn.className = 'w-2/3 bg-amber-400 text-zinc-950 font-extrabold text-xs py-3 rounded-xl shadow-lg shadow-amber-500/20 active:scale-95';
+      }
+    }
+
+    function confirmPotWinnerSelection() {
+      const tbl = state.currentTable;
+      if (!tbl) return;
+      if (selectedPotWinnerIds.size === 0) {
+        showToast('Vui lòng chọn ít nhất 1 người ăn Pot!', 'warn');
+        return;
+      }
+      const hand = getCurrentHand(tbl);
+      const winners = Array.from(selectedPotWinnerIds).map(id => {
+        const p = tbl.players.find(x => x.id === id);
+        return { playerId: id, playerName: p?.name || 'Unknown' };
+      });
+
+      const finishedHandNum = tbl.live.handNumber;
+      const isSplit = winners.length > 1;
+      const winnerNames = winners.map(w => w.playerName).join(', ');
+
+      hand.winners = winners;
+      hand.isSplitPot = isSplit;
+      hand.handEnded = true;
+      hand.winReason = isSplit ? `Chia Pot (Hòa): ${winnerNames}` : `Ăn Pot (Showdown): ${winnerNames}`;
+
+      closeModal('potWinnerModal');
+      startNewHand(true);
+      showToast(
+        isSplit
+          ? `🤝 Ván #${finishedHandNum} hòa (${winnerNames}) → Sang Ván #${tbl.live.handNumber}`
+          : `🏆 Ván #${finishedHandNum}: ${winnerNames} ăn Pot → Sang Ván #${tbl.live.handNumber}`,
+        'success'
+      );
+    }
+
+    function cancelPotWinnerSelection() {
+      closeModal('potWinnerModal');
+      undoLastAction();
+    }
+
+    // ==================== SẮP XẾP CHỖ NGỒI & CHỌN DEALER (D) ====================
+    function openSeatAndDealerModal() {
+      const tbl = state.currentTable;
+      if (!tbl || !tbl.players.length) {
+        showToast('Chưa có người chơi trong bàn!', 'warn');
+        return;
+      }
+      ensureTableHudStructure(tbl);
+      draftSeatOrderIds = tbl.players.map(p => String(p.id));
+      const currentActive = tbl.players.filter(p => p.cashoutChips === null);
+      const currentDealer = currentActive[tbl.live.dealerIndex % Math.max(1, currentActive.length)];
+      draftDealerPlayerId = currentDealer ? String(currentDealer.id) : (draftSeatOrderIds[0] || null);
+      renderSeatAndDealerModal();
+      openModal('seatAndDealerModal');
+    }
+
+    function moveDraftSeat(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= draftSeatOrderIds.length) return;
+      const tmp = draftSeatOrderIds[index];
+      draftSeatOrderIds[index] = draftSeatOrderIds[target];
+      draftSeatOrderIds[target] = tmp;
+      renderSeatAndDealerModal();
+    }
+
+    function changeDraftSeatDirect(oldIndex, newIndexStr) {
+      const newIndex = parseInt(newIndexStr, 10);
+      if (isNaN(newIndex) || newIndex < 0 || newIndex >= draftSeatOrderIds.length || oldIndex === newIndex) return;
+      const [moved] = draftSeatOrderIds.splice(oldIndex, 1);
+      draftSeatOrderIds.splice(newIndex, 0, moved);
+      renderSeatAndDealerModal();
+    }
+
+    function setDraftDealer(playerId) {
+      draftDealerPlayerId = String(playerId);
+      renderSeatAndDealerModal();
+    }
+
+    function computeDraftPositions() {
+      const tbl = state.currentTable;
+      if (!tbl) return {};
+      const activeOrdered = draftSeatOrderIds
+        .map(id => tbl.players.find(p => String(p.id) === String(id)))
+        .filter(p => p && p.cashoutChips === null);
+
+      const posMap = {};
+      const n = activeOrdered.length;
+      if (n === 0) return posMap;
+
+      let dIdx = activeOrdered.findIndex(p => String(p.id) === String(draftDealerPlayerId));
+      if (dIdx === -1) {
+        dIdx = 0;
+        draftDealerPlayerId = String(activeOrdered[0].id);
+      }
+
+      if (n === 1) {
+        posMap[String(activeOrdered[0].id)] = ['D'];
+      } else if (n === 2) {
+        posMap[String(activeOrdered[dIdx].id)] = ['D', 'SB'];
+        posMap[String(activeOrdered[(dIdx + 1) % 2].id)] = ['BB'];
+      } else {
+        posMap[String(activeOrdered[dIdx].id)] = ['D'];
+        posMap[String(activeOrdered[(dIdx + 1) % n].id)] = ['SB'];
+        posMap[String(activeOrdered[(dIdx + 2) % n].id)] = ['BB'];
+      }
+      return posMap;
+    }
+
+    function renderSeatAndDealerModal() {
+      const tbl = state.currentTable;
+      if (!tbl) return;
+      const posMap = computeDraftPositions();
+      const total = draftSeatOrderIds.length;
+
+      let dName = '--', sbName = '--', bbName = '--';
+      draftSeatOrderIds.forEach(id => {
+        const p = tbl.players.find(x => String(x.id) === String(id));
+        const roles = posMap[String(id)] || [];
+        if (roles.includes('D')) dName = p?.name || '--';
+        if (roles.includes('SB')) sbName = p?.name || '--';
+        if (roles.includes('BB')) bbName = p?.name || '--';
+      });
+
+      document.getElementById('seatSetupPreviewBanner').innerHTML = `
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">D: ${esc(dName)}</span>
+          <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">SB: ${esc(sbName)}</span>
+          <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">BB: ${esc(bbName)}</span>
+        </div>
+      `;
+
+      document.getElementById('seatSetupList').innerHTML = draftSeatOrderIds.map((id, idx) => {
+        const p = tbl.players.find(x => String(x.id) === String(id));
+        if (!p) return '';
+        const isOut = p.cashoutChips !== null;
+        const roles = posMap[String(id)] || [];
+        const isDealer = roles.includes('D');
+
+        let optionsHtml = '';
+        for (let i = 0; i < total; i++) {
+          optionsHtml += `<option value="${i}" ${i === idx ? 'selected' : ''}>Ghế #${i + 1}</option>`;
+        }
+
+        return `
+          <div class="bg-zinc-950 border ${isDealer ? 'border-amber-500/60' : 'border-zinc-800'} rounded-xl p-2.5 flex items-center justify-between gap-2 ${isOut ? 'opacity-50' : ''}">
+            <div class="flex items-center gap-2 min-w-0">
+              <select onchange="changeDraftSeatDirect(${idx}, this.value)" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] font-bold text-zinc-200">
+                ${optionsHtml}
+              </select>
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-white truncate flex items-center gap-1.5">
+                  <span>${esc(p.name)}</span>
+                  ${roles.map(r => `<span class="text-[10px] px-1.5 py-0.2 rounded font-extrabold ${r === 'D' ? 'bg-amber-500 text-zinc-950' : r === 'SB' ? 'bg-sky-500/25 text-sky-300' : 'bg-purple-500/25 text-purple-300'}">${r}</span>`).join('')}
+                </div>
+                <div class="text-[10px] text-zinc-500">${isOut ? 'Đã Cash-out' : `Chip vào: ${fmt(p.totalChips)}`}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="moveDraftSeat(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 disabled:opacity-30 text-xs font-bold">↑</button>
+              <button type="button" onclick="moveDraftSeat(${idx}, 1)" ${idx === total - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 disabled:opacity-30 text-xs font-bold">↓</button>
+              <button type="button" onclick="setDraftDealer('${p.id}')" ${isOut ? 'disabled' : ''} class="px-2.5 h-7 rounded-lg text-[11px] font-bold transition ${isDealer ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700 disabled:opacity-30'}">
+                ${isDealer ? '★ D' : 'Đặt D'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function confirmSeatAndDealerSetup() {
+      const tbl = state.currentTable;
+      if (!tbl) return;
+      pushUndoSnapshot();
+
+      const reordered = draftSeatOrderIds
+        .map((id, idx) => {
+          const p = tbl.players.find(x => String(x.id) === String(id));
+          if (p) p.seat = idx + 1;
+          return p;
+        })
+        .filter(Boolean);
+
+      tbl.players = reordered;
+      const activePlayers = tbl.players.filter(p => p.cashoutChips === null);
+      let newDIdx = activePlayers.findIndex(p => String(p.id) === String(draftDealerPlayerId));
+      if (newDIdx === -1) newDIdx = 0;
+
+      tbl.live.dealerIndex = newDIdx;
+      const curHand = getCurrentHand(tbl);
+      if (curHand && activePlayers[newDIdx]) {
+        curHand.dealerPlayerId = activePlayers[newDIdx].id;
+      }
+
+      saveState();
+      closeModal('seatAndDealerModal');
+      render();
+      showToast('Đã cập nhật thứ tự ghế ngồi & vị trí D / SB / BB!', 'success');
+    }
+
+    // ==================== PHÂN TÍCH VỊ TRÍ & TRẠNG THÁI VÁN CƯỢC ====================
+    function getActiveTablePositions(tbl) {
+      ensureTableHudStructure(tbl);
+      const activePlayers = tbl.players.filter(p => p.cashoutChips === null);
+      const posByPlayerId = {};
+      const n = activePlayers.length;
+      if (n === 0) return { activePlayers: [], posByPlayerId: {}, orderedPlayers: [], dIdx: 0 };
+
+      const dIdx = ((tbl.live.dealerIndex % n) + n) % n;
+      if (n === 1) {
+        posByPlayerId[activePlayers[0].id] = ['D'];
+      } else if (n === 2) {
+        posByPlayerId[activePlayers[dIdx].id] = ['D', 'SB'];
+        posByPlayerId[activePlayers[(dIdx + 1) % 2].id] = ['BB'];
+      } else {
+        posByPlayerId[activePlayers[dIdx].id] = ['D'];
+        posByPlayerId[activePlayers[(dIdx + 1) % n].id] = ['SB'];
+        posByPlayerId[activePlayers[(dIdx + 2) % n].id] = ['BB'];
+      }
+
+      const street = tbl.live.currentStreet || 'preflop';
+      let startOffset = 1;
+      if (street === 'preflop') {
+        startOffset = n === 2 ? dIdx : (dIdx + 3) % n;
+      } else {
+        startOffset = (dIdx + 1) % n;
+      }
+
+      const orderedPlayers = [];
+      for (let i = 0; i < n; i++) {
+        orderedPlayers.push(activePlayers[(startOffset + i) % n]);
+      }
+
+      return { activePlayers, posByPlayerId, orderedPlayers, dIdx };
+    }
+
+    function analyzeHandState(tbl) {
+      const hand = getCurrentHand(tbl);
+      const street = tbl.live.currentStreet || 'preflop';
+      const { activePlayers, posByPlayerId, orderedPlayers } = getActiveTablePositions(tbl);
+
+      const foldedIds = new Set();
+      const allinIds = new Set();
+
+      hand.actions.forEach(a => {
+        if (a.type === 'fold') foldedIds.add(a.playerId);
+        if (a.type === 'allin') allinIds.add(a.playerId);
+      });
+
+      const alivePlayers = activePlayers.filter(p => !foldedIds.has(p.id));
+      const streetActions = hand.actions.filter(a => a.street === street);
+
+      let betLevel = 0;
+      let lastAggressorId = null;
+
+      streetActions.forEach(a => {
+        if (a.type === 'bet' || a.type === 'raise') {
+          betLevel = Math.max(betLevel + 1, a.betLevel || 1);
+          lastAggressorId = a.playerId;
+        } else if (a.type === 'allin') {
+          betLevel = Math.max(betLevel + 1, 1);
+          lastAggressorId = a.playerId;
+        }
+      });
+
+      const actedSinceLastAggression = new Set();
+      let lastAggIdx = -1;
+      for (let i = streetActions.length - 1; i >= 0; i--) {
+        if (['bet', 'raise', 'allin'].includes(streetActions[i].type)) {
+          lastAggIdx = i;
+          break;
+        }
+      }
+
+      if (lastAggIdx !== -1) {
+        for (let i = lastAggIdx; i < streetActions.length; i++) {
+          actedSinceLastAggression.add(streetActions[i].playerId);
+        }
+      } else {
+        streetActions.forEach(a => actedSinceLastAggression.add(a.playerId));
+      }
+
+      const canActPlayers = orderedPlayers.filter(p => !foldedIds.has(p.id) && !allinIds.has(p.id));
+
+      let nextActor = null;
+      if (canActPlayers.length > 0 && alivePlayers.length > 1) {
+        if (lastAggIdx !== -1) {
+          const aggOrderIdx = orderedPlayers.findIndex(p => p.id === lastAggressorId);
+          const startSearch = aggOrderIdx !== -1 ? (aggOrderIdx + 1) % orderedPlayers.length : 0;
+          for (let offset = 0; offset < orderedPlayers.length; offset++) {
+            const cand = orderedPlayers[(startSearch + offset) % orderedPlayers.length];
+            if (!foldedIds.has(cand.id) && !allinIds.has(cand.id) && !actedSinceLastAggression.has(cand.id)) {
+              nextActor = cand;
+              break;
+            }
+          }
+        } else {
+          for (let i = 0; i < orderedPlayers.length; i++) {
+            const cand = orderedPlayers[i];
+            if (!foldedIds.has(cand.id) && !allinIds.has(cand.id) && !actedSinceLastAggression.has(cand.id)) {
+              nextActor = cand;
+              break;
+            }
+          }
+        }
+      }
+
+      const isHandOverByFold = alivePlayers.length <= 1 && activePlayers.length >= 2;
+      const isAllinShowdown = !isHandOverByFold && alivePlayers.length >= 2 && canActPlayers.length <= 1 && !nextActor;
+      const isStreetComplete = !isHandOverByFold && !isAllinShowdown && !nextActor && alivePlayers.length >= 2;
+
+      return {
+        hand,
+        street,
+        activePlayers,
+        posByPlayerId,
+        orderedPlayers,
+        foldedIds,
+        allinIds,
+        alivePlayers,
+        canActPlayers,
+        betLevel,
+        lastAggressorId,
+        nextActor,
+        isHandOverByFold,
+        isAllinShowdown,
+        isStreetComplete
+      };
+    }
+
+    function recordPlayerAction(targetPlayerId, actionType) {
+      const tbl = state.currentTable;
+      if (!tbl) return;
+      const preState = analyzeHandState(tbl);
+      const { hand, street, posByPlayerId, orderedPlayers, foldedIds, allinIds, betLevel, nextActor } = preState;
+
+      if (foldedIds.has(targetPlayerId) || allinIds.has(targetPlayerId)) return;
+
+      const isPassive = ['call', 'check', 'fold'].includes(actionType);
+      const isAggressive = ['bet', 'raise', 'allin'].includes(actionType);
+
+      if (isAggressive && nextActor && nextActor.id !== targetPlayerId) {
+        showToast(`Chưa tới lượt! Đang chờ ${nextActor.name} hành động.`, 'warn');
+        return;
+      }
+
+      pushUndoSnapshot();
+
+      if (isPassive && nextActor && nextActor.id !== targetPlayerId) {
+        const startIdx = orderedPlayers.findIndex(p => p.id === nextActor.id);
+        const endIdx = orderedPlayers.findIndex(p => p.id === targetPlayerId);
+        if (startIdx !== -1 && endIdx !== -1) {
+          let idx = startIdx;
+          let guard = 0;
+          while (idx !== endIdx && guard < orderedPlayers.length) {
+            const p = orderedPlayers[idx];
+            if (!foldedIds.has(p.id) && !allinIds.has(p.id)) {
+              const autoType = (actionType === 'call' && betLevel === 0 && street !== 'preflop') ? 'check' : actionType;
+              hand.actions.push({
+                id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                playerId: p.id,
+                playerName: p.name,
+                position: (posByPlayerId[p.id] || []).join('/'),
+                street,
+                type: autoType,
+                betLevel: autoType === 'raise' || autoType === 'bet' ? betLevel + 1 : betLevel,
+                time: nowShort()
+              });
+            }
+            idx = (idx + 1) % orderedPlayers.length;
+            guard++;
+          }
+        }
+      }
+
+      const targetPlayer = tbl.players.find(p => p.id === targetPlayerId);
+      if (!targetPlayer) return;
+
+      const latestState = analyzeHandState(tbl);
+      let finalActionType = actionType;
+      let nextBetLevel = latestState.betLevel;
+
+      if (actionType === 'bet' || actionType === 'raise') {
+        if (latestState.betLevel === 0 && street !== 'preflop') {
+          finalActionType = 'bet';
+        } else {
+          finalActionType = 'raise';
+        }
+        nextBetLevel = latestState.betLevel + 1;
+      } else if (actionType === 'allin') {
+        nextBetLevel = Math.max(latestState.betLevel + 1, 1);
+      }
+
+      hand.actions.push({
+        id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        playerId: targetPlayer.id,
+        playerName: targetPlayer.name,
+        position: (posByPlayerId[targetPlayer.id] || []).join('/'),
+        street,
+        type: finalActionType,
+        betLevel: nextBetLevel,
+        time: nowShort()
+      });
+
+      const postState = analyzeHandState(tbl);
+
+      if (postState.isHandOverByFold) {
+        const winner = postState.alivePlayers[0];
+        const finishedHandNum = tbl.live.handNumber;
+        hand.winners = winner ? [{ playerId: winner.id, playerName: winner.name }] : [];
+        hand.isSplitPot = false;
+        hand.handEnded = true;
+        hand.winReason = winner ? `Tất cả Fold • ${winner.name} ăn Pot` : 'Kết thúc ván';
+        startNewHand(true);
+        showToast(`🏆 Ván #${finishedHandNum}: ${winner?.name || 'Người cuối'} ăn Pot → Sang Ván #${tbl.live.handNumber}`, 'success');
+        return;
+      } else if (postState.isAllinShowdown) {
+        postState.alivePlayers.forEach(p => {
+          if (!hand.actions.some(a => a.street === 'showdown' && a.playerId === p.id)) {
+            hand.actions.push({
+              id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              playerId: p.id,
+              playerName: p.name,
+              position: (posByPlayerId[p.id] || []).join('/'),
+              street: 'showdown',
+              type: 'showdown',
+              time: nowShort()
+            });
+          }
+        });
+        saveState();
+        render();
+        openPotWinnerModal(postState.alivePlayers, 'All-in Showdown hoàn tất • Chọn người thắng hoặc hòa');
+        return;
+      } else if (postState.isStreetComplete) {
+        if (street === 'river') {
+          postState.alivePlayers.forEach(p => {
+            if (!hand.actions.some(a => a.street === 'showdown' && a.playerId === p.id)) {
+              hand.actions.push({
+                id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                playerId: p.id,
+                playerName: p.name,
+                position: (posByPlayerId[p.id] || []).join('/'),
+                street: 'showdown',
+                type: 'showdown',
+                time: nowShort()
+              });
+            }
+          });
+          saveState();
+          render();
+          openPotWinnerModal(postState.alivePlayers, 'Hoàn tất River & Showdown • Chọn người thắng hoặc hòa');
+          return;
+        } else {
+          const curIdx = STREET_SEQUENCE.indexOf(street);
+          if (curIdx !== -1 && curIdx < STREET_SEQUENCE.length - 1) {
+            const nextStreet = STREET_SEQUENCE[curIdx + 1];
+            tbl.live.currentStreet = nextStreet;
+            showToast(`⚡ Xong vòng ${STREET_LABELS[street]} → Chuyển sang ${STREET_LABELS[nextStreet]}`, 'success');
+          }
+        }
+      } else if (street === 'showdown' && !postState.nextActor) {
+        saveState();
+        render();
+        openPotWinnerModal(postState.alivePlayers, 'Hoàn tất Showdown • Chọn người thắng hoặc hòa');
+        return;
+      }
+
+      saveState();
+      render();
+    }
+
+    function undoLastAction() {
+      const tbl = state.currentTable;
+      if (!tbl || undoStack.length === 0) return;
+      redoStack.push(JSON.parse(JSON.stringify(tbl.live)));
+      tbl.live = undoStack.pop();
+      saveState();
+      render();
+      showToast('↶ Đã hoàn tác thao tác', 'info');
+    }
+
+    function redoLastAction() {
+      const tbl = state.currentTable;
+      if (!tbl || redoStack.length === 0) return;
+      undoStack.push(JSON.parse(JSON.stringify(tbl.live)));
+      tbl.live = redoStack.pop();
+      saveState();
+      render();
+      showToast('↷ Đã làm lại thao tác', 'info');
+    }
+
+    // ==================== CHỈNH SỬA / XÓA ACTION (HỖ TRỢ MỌI VÁN BÀI) ====================
+    function openEditActionModal(actionId, handNumber = null) {
+      const tbl = state.currentTable;
+      if (!tbl) return;
+      const targetHand = handNumber !== null
+        ? tbl.live.hands.find(h => h.handNumber === handNumber)
+        : getCurrentHand(tbl);
+      if (!targetHand) return;
+
+      const act = targetHand.actions.find(a => a.id === actionId);
+      if (!act) return;
+
+      document.getElementById('editActionHandNumber').value = targetHand.handNumber;
+      document.getElementById('editActionId').value = act.id;
+      document.getElementById('editActionSubtitle').textContent = `Ván #${targetHand.handNumber} • ${act.playerName} • ${STREET_LABELS[act.street] || act.street} (${act.time})`;
+
+      const choices = [
+        { type: 'fold', label: 'Fold', cls: 'bg-zinc-800 text-zinc-300 border-zinc-700' },
+        { type: 'check', label: 'Check', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+        { type: 'call', label: 'Call', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+        { type: 'bet', label: 'Bet', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+        { type: 'raise', label: 'Raise / 3-Bet+', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+        { type: 'allin', label: 'All-in', cls: 'bg-purple-500/20 text-purple-300 border-purple-500/40' },
+        { type: 'showdown', label: 'Showdown', cls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' }
+      ];
+
+      document.getElementById('editActionChoicesGrid').innerHTML = choices.map(c => {
+        const active = act.type === c.type;
+        return `<button type="button" onclick="applyEditedAction('${c.type}')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition active:scale-95 ${c.cls} ${active ? 'ring-2 ring-white' : ''}">${c.label}${active ? ' ✓' : ''}</button>`;
+      }).join('');
+
+      openModal('editActionModal');
+    }
+
+    function applyEditedAction(newType) {
+      const tbl = state.currentTable;
+      if (!tbl) return;
+      const handNum = parseInt(document.getElementById('editActionHandNumber').value, 10);
+      const targetHand = tbl.live.hands.find(h => h.handNumber === handNum) || getCurrentHand(tbl);
+      const id = document.getElementById('editActionId').value;
+      const act = targetHand.actions.find(a => a.id === id);
+      if (!act) return;
+
+      pushUndoSnapshot();
+      act.type = newType;
+      saveState();
+      closeModal('editActionModal');
+      render();
+      showToast(`Đã đổi lệnh của ${act.playerName} thành ${ACTION_LABELS[newType] || newType}`, 'success');
+    }
+
+    function deleteEditedAction() {
+      const tbl = state.currentTable;
+      if (!tbl) return;
+      const handNum = parseInt(document.getElementById('editActionHandNumber').value, 10);
+      const targetHand = tbl.live.hands.find(h => h.handNumber === handNum) || getCurrentHand(tbl);
+      const id = document.getElementById('editActionId').value;
+      const idx = targetHand.actions.findIndex(a => a.id === id);
+      if (idx === -1) return;
+
+      pushUndoSnapshot();
+      const removed = targetHand.actions[idx];
+      targetHand.actions.splice(idx, 1);
+      saveState();
+      closeModal('editActionModal');
+      render();
+      showToast(`Đã xóa lệnh ${ACTION_LABELS[removed.type] || removed.type} của ${removed.playerName}`, 'info');
+    }
+
+    // ==================== TÍNH TOÁN 6 CHỈ SỐ POKER HUD ====================
+    function calculateTableHudStats(tbl) {
+      const statsMap = {};
+      if (!tbl || !Array.isArray(tbl.players)) return { statsMap, totalHands: 0 };
+
+      tbl.players.forEach(p => {
+        statsMap[p.id] = {
+          playerId: p.id,
+          name: p.name,
+          handsPlayed: 0,
+          vpipCount: 0,
+          pfrCount: 0,
+          threeBetOpp: 0,
+          threeBetCount: 0,
+          postflopAgg: 0,
+          postflopCalls: 0,
+          cbetOpp: 0,
+          cbetCount: 0,
+          sawFlopCount: 0,
+          wtsdCount: 0
+        };
+      });
+
+      const hands = (tbl.live?.hands || []).filter(h => Array.isArray(h.actions) && h.actions.length > 0);
+
+      hands.forEach(hand => {
+        const participants = new Set(hand.actions.map(a => a.playerId));
+        participants.forEach(pid => {
+          if (statsMap[pid]) statsMap[pid].handsPlayed += 1;
+        });
+
+        const preflopActs = hand.actions.filter(a => a.street === 'preflop');
+        const vpipDone = new Set();
+        const pfrDone = new Set();
+        const threeBetOppDone = new Set();
+        const threeBetDone = new Set();
+        let raiseCount = 0;
+        let lastPreflopAggressor = null;
+
+        preflopActs.forEach(a => {
+          const st = statsMap[a.playerId];
+          if (!st) return;
+
+          if (raiseCount === 1 && !threeBetOppDone.has(a.playerId) && lastPreflopAggressor !== a.playerId) {
+            st.threeBetOpp += 1;
+            threeBetOppDone.add(a.playerId);
+          }
+
+          if (['call', 'raise', 'allin'].includes(a.type) && !vpipDone.has(a.playerId)) {
+            st.vpipCount += 1;
+            vpipDone.add(a.playerId);
+          }
+
+          if (['raise', 'allin'].includes(a.type)) {
+            if (!pfrDone.has(a.playerId)) {
+              st.pfrCount += 1;
+              pfrDone.add(a.playerId);
+            }
+            if (raiseCount === 1 && !threeBetDone.has(a.playerId)) {
+              st.threeBetCount += 1;
+              threeBetDone.add(a.playerId);
+            }
+            raiseCount += 1;
+            lastPreflopAggressor = a.playerId;
+          }
+        });
+
+        const flopActs = hand.actions.filter(a => a.street === 'flop');
+        const postflopActs = hand.actions.filter(a => ['flop', 'turn', 'river'].includes(a.street));
+        const sawFlopPlayers = new Set(postflopActs.map(a => a.playerId));
+
+        sawFlopPlayers.forEach(pid => {
+          if (statsMap[pid]) statsMap[pid].sawFlopCount += 1;
+        });
+
+        if (lastPreflopAggressor && sawFlopPlayers.has(lastPreflopAggressor) && statsMap[lastPreflopAggressor]) {
+          statsMap[lastPreflopAggressor].cbetOpp += 1;
+          const firstFlopBet = flopActs.find(a => ['bet', 'raise', 'allin'].includes(a.type));
+          if (firstFlopBet && firstFlopBet.playerId === lastPreflopAggressor) {
+            statsMap[lastPreflopAggressor].cbetCount += 1;
+          }
+        }
+
+        postflopActs.forEach(a => {
+          const st = statsMap[a.playerId];
+          if (!st) return;
+          if (['bet', 'raise', 'allin'].includes(a.type)) st.postflopAgg += 1;
+          if (a.type === 'call') st.postflopCalls += 1;
+        });
+
+        const sdPlayers = new Set(hand.actions.filter(a => a.street === 'showdown').map(a => a.playerId));
+        if (Array.isArray(hand.winners) && hand.winners.length > 0 && hand.winReason && hand.winReason.includes('Showdown')) {
+          hand.winners.forEach(w => sdPlayers.add(w.playerId));
+        }
+        sdPlayers.forEach(pid => {
+          if (statsMap[pid] && sawFlopPlayers.has(pid)) {
+            statsMap[pid].wtsdCount += 1;
+          }
+        });
+      });
+
+      Object.keys(statsMap).forEach(pid => {
+        statsMap[pid] = formatHudPercentages(statsMap[pid]);
+      });
+
+      return { statsMap, totalHands: hands.length };
+    }
+
+    // Kết hợp chỉ số bàn đang chơi + chỉ số tích lũy từ các bàn trước
+    function getCombinedCareerStatsForPlayer(player, sessionStatsMap) {
+      const k = nameKey(player.name);
+      const past = state.careerHud[k] || {
+        name: player.name,
+        sessionsCount: 0,
+        handsPlayed: 0,
+        vpipCount: 0,
+        pfrCount: 0,
+        threeBetOpp: 0,
+        threeBetCount: 0,
+        postflopAgg: 0,
+        postflopCalls: 0,
+        cbetOpp: 0,
+        cbetCount: 0,
+        sawFlopCount: 0,
+        wtsdCount: 0
+      };
+      const cur = sessionStatsMap[player.id] || {
+        handsPlayed: 0, vpipCount: 0, pfrCount: 0, threeBetOpp: 0, threeBetCount: 0,
+        postflopAgg: 0, postflopCalls: 0, cbetOpp: 0, cbetCount: 0, sawFlopCount: 0, wtsdCount: 0
+      };
+      return formatHudPercentages({
+        name: player.name,
+        sessionsCount: past.sessionsCount + (cur.handsPlayed > 0 ? 1 : 0),
+        handsPlayed: past.handsPlayed + cur.handsPlayed,
+        vpipCount: past.vpipCount + cur.vpipCount,
+        pfrCount: past.pfrCount + cur.pfrCount,
+        threeBetOpp: past.threeBetOpp + cur.threeBetOpp,
+        threeBetCount: past.threeBetCount + cur.threeBetCount,
+        postflopAgg: past.postflopAgg + cur.postflopAgg,
+        postflopCalls: past.postflopCalls + cur.postflopCalls,
+        cbetOpp: past.cbetOpp + cur.cbetOpp,
+        cbetCount: past.cbetCount + cur.cbetCount,
+        sawFlopCount: past.sawFlopCount + cur.sawFlopCount,
+        wtsdCount: past.wtsdCount + cur.wtsdCount
+      });
+    }
+
+    // ==================== RENDER GIAO DIỆN TAB 2: BÀN LIVE & HUD ====================
+    function formatBetLevelLabel(street, betLevel) {
+      if (betLevel <= 0) return street === 'preflop' ? 'Mức Blind (Chưa Raise)' : 'Chưa Bet';
+      if (betLevel === 1) return street === 'preflop' ? 'Open Raise' : 'Bet';
+      if (betLevel === 2) return street === 'preflop' ? '3-Bet' : 'Raise';
+      return `${betLevel + 1}-Bet`;
+    }
+
+    function formatActionBadge(act) {
+      if (act.type === 'raise' && act.betLevel >= 2) {
+        return `${act.betLevel + 1}-Bet`;
+      }
+      if (act.type === 'raise' && act.street !== 'preflop' && act.betLevel === 2) {
+        return 'Raise';
+      }
+      return ACTION_LABELS[act.type] || act.type;
+    }
+
+    function renderLiveHudTab() {
+      const tbl = state.currentTable;
+      const hasPlayers = !!tbl?.players?.length;
+
+      document.getElementById('liveEmptyState').classList.toggle('hidden', hasPlayers);
+      document.getElementById('liveActiveContainer').classList.toggle('hidden', !hasPlayers);
+      document.getElementById('liveHandBadge').classList.toggle('hidden', !hasPlayers);
+
+      if (!hasPlayers) return;
+
+      ensureTableHudStructure(tbl);
+      const stateInfo = analyzeHandState(tbl);
+      const { hand, street, activePlayers, posByPlayerId, orderedPlayers, foldedIds, allinIds, betLevel, nextActor } = stateInfo;
+
+      document.getElementById('liveHandBadge').textContent = `#${tbl.live.handNumber}`;
+      document.getElementById('liveHandTitle').textContent = `Ván #${tbl.live.handNumber}`;
+      document.getElementById('liveActiveCountBadge').textContent = `${activePlayers.length} đang ngồi`;
+
+      let dName = '--', sbName = '--', bbName = '--';
+      activePlayers.forEach(p => {
+        const roles = posByPlayerId[p.id] || [];
+        if (roles.includes('D')) dName = p.name;
+        if (roles.includes('SB')) sbName = p.name;
+        if (roles.includes('BB')) bbName = p.name;
+      });
+      document.getElementById('livePositionsSummary').textContent = `D: ${dName} • SB: ${sbName} • BB: ${bbName}`;
+
+      document.getElementById('liveCurrentActorName').textContent = nextActor ? nextActor.name : 'Đã xong vòng';
+      document.getElementById('liveBetLevelBadge').textContent = formatBetLevelLabel(street, betLevel);
+
+      document.querySelectorAll('.street-btn').forEach(btn => {
+        const isCur = btn.dataset.street === street;
+        btn.className = `street-btn py-1.5 text-[11px] rounded-lg transition ${isCur ? 'font-bold bg-emerald-500 text-zinc-950' : 'font-semibold text-zinc-400 hover:text-zinc-200'}`;
+      });
+      document.getElementById('undoActionBtn').disabled = undoStack.length === 0;
+      document.getElementById('redoActionBtn').disabled = redoStack.length === 0;
+
+      const { statsMap, totalHands } = calculateTableHudStats(tbl);
+      document.getElementById('hudTotalHandsLabel').textContent = hudDisplayScope === 'career'
+        ? `Tổng hợp bàn này + ${state.archivedSessions.length} bàn trước`
+        : `${totalHands} ván đã ghi trong bàn này`;
+
+      const activeGroup = orderedPlayers.filter(p => !foldedIds.has(p.id) && !allinIds.has(p.id));
+      const finishedGroup = orderedPlayers.filter(p => foldedIds.has(p.id) || allinIds.has(p.id));
+
+      const nextBetLevel = betLevel + 1;
+      const canEscalate = betLevel < 5;
+      let aggBtnLabel = 'Raise';
+      if (betLevel === 0) {
+        aggBtnLabel = street === 'preflop' ? 'Raise' : 'Bet';
+      } else if (betLevel === 1) {
+        aggBtnLabel = street === 'preflop' ? '3-Bet' : 'Raise';
+      } else {
+        aggBtnLabel = `${nextBetLevel + 1}-Bet`;
+      }
+
+      const passiveSecondLabel = (betLevel === 0 && street !== 'preflop') ? 'Check' : 'Call';
+      const passiveSecondType = (betLevel === 0 && street !== 'preflop') ? 'check' : 'call';
+
+      const renderPlayerCard = (p, isFinished) => {
+        const roles = posByPlayerId[p.id] || [];
+        const isTurn = !isFinished && nextActor && nextActor.id === p.id;
+        const isAllin = allinIds.has(p.id);
+        const st = hudDisplayScope === 'career'
+          ? getCombinedCareerStatsForPlayer(p, statsMap)
+          : (statsMap[p.id] || { vpipPct: '--', pfrPct: '--' });
+
+        const lastAct = [...hand.actions].reverse().find(a => a.playerId === p.id);
+        const lastBadge = lastAct ? formatActionBadge(lastAct) : '';
+
+        if (isFinished) {
+          return `
+            <div class="bg-zinc-950/80 border border-zinc-800/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2 opacity-65">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-500">G${p.seat || ''}</span>
+                ${roles.map(r => `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded ${r === 'D' ? 'bg-amber-500/20 text-amber-300' : r === 'SB' ? 'bg-sky-500/20 text-sky-300' : 'bg-purple-500/20 text-purple-300'}">${r}</span>`).join('')}
+                <span class="font-semibold text-xs text-zinc-300 truncate">${esc(p.name)}</span>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${isAllin ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' : 'bg-zinc-800 text-zinc-400'}">
+                ${isAllin ? '🔥 ALL-IN' : 'FOLD'}
+              </span>
+            </div>
+          `;
+        }
+
+        const lockAgg = !isTurn;
+        return `
+          <div class="bg-zinc-900 border ${isTurn ? 'border-emerald-500 ring-1 ring-emerald-500/40' : 'border-zinc-800'} rounded-2xl p-3 transition">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-zinc-400">G${p.seat || ''}</span>
+                ${roles.map(r => `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${r === 'D' ? 'bg-amber-500 text-zinc-950' : r === 'SB' ? 'bg-sky-500/25 text-sky-300' : 'bg-purple-500/25 text-purple-300'}">${r}</span>`).join('')}
+                <span class="font-bold text-sm text-white truncate">${esc(p.name)}</span>
+                ${isTurn ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500 text-zinc-950 shrink-0">LƯỢT</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 text-[10px]">
+                ${lastBadge ? `<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-semibold">${esc(lastBadge)}</span>` : ''}
+                <span class="text-zinc-500">VPIP <strong class="text-sky-400">${st.vpipPct}</strong> • PFR <strong class="text-emerald-400">${st.pfrPct}</strong></span>
+              </div>
+            </div>
+
+            <div class="grid ${canEscalate ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5">
+              <button type="button" onclick="recordPlayerAction('${p.id}', 'fold')" class="py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-bold text-xs active:scale-95 transition">
+                Fold
+              </button>
+              <button type="button" onclick="recordPlayerAction('${p.id}', '${passiveSecondType}')" class="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-bold text-xs active:scale-95 transition">
+                ${passiveSecondLabel}
+              </button>
+              ${canEscalate ? `
+                <button type="button" onclick="recordPlayerAction('${p.id}', 'raise')" ${lockAgg ? 'disabled' : ''} class="py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 font-extrabold text-xs active:scale-95 transition disabled:opacity-25 disabled:pointer-events-none">
+                  ${aggBtnLabel}
+                </button>
+              ` : ''}
+              <button type="button" onclick="recordPlayerAction('${p.id}', 'allin')" ${lockAgg ? 'disabled' : ''} class="py-2.5 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 font-extrabold text-xs active:scale-95 transition disabled:opacity-25 disabled:pointer-events-none">
+                All-in
+              </button>
+            </div>
+          </div>
+        `;
+      };
+
+      let listHtml = activeGroup.map(p => renderPlayerCard(p, false)).join('');
+      if (finishedGroup.length > 0) {
+        listHtml += `
+          <div class="pt-2">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mb-1.5 px-1">Đã xong action ván này (${finishedGroup.length})</div>
+            <div class="space-y-1.5">${finishedGroup.map(p => renderPlayerCard(p, true)).join('')}</div>
+          </div>
+        `;
+      }
+      document.getElementById('livePlayersActionList').innerHTML = listHtml;
+
+      // Render Nhật ký ván hiện tại
+      document.getElementById('currentHandActionCount').textContent = `${hand.actions.length} lệnh`;
+      if (hand.actions.length === 0) {
+        document.getElementById('currentHandActionsLog').innerHTML = `<p class="text-zinc-500 text-[11px] py-2 text-center">Chưa có hành động nào trong ván này.</p>`;
+      } else {
+        document.getElementById('currentHandActionsLog').innerHTML = [...hand.actions].reverse().map(a => `
+          <div onclick="openEditActionModal('${a.id}', ${hand.handNumber})" class="py-2 px-1.5 flex items-center justify-between gap-2 hover:bg-zinc-800/50 rounded-lg cursor-pointer active:scale-[0.99]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-zinc-400 shrink-0">${STREET_LABELS[a.street] || a.street}</span>
+              ${a.position ? `<span class="text-[9px] font-bold px-1 py-0.2 rounded bg-amber-500/15 text-amber-300 shrink-0">${esc(a.position)}</span>` : ''}
+              <strong class="text-zinc-200 truncate">${esc(a.playerName)}</strong>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-bold ${ACTION_COLORS[a.type] || 'text-zinc-300'}">${esc(formatActionBadge(a))}</span>
+              <span class="text-[10px] text-zinc-500">${a.time}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Bảng tổng hợp 6 chỉ số HUD
+      document.getElementById('hudSummaryTableBody').innerHTML = tbl.players.map(p => {
+        const st = hudDisplayScope === 'career'
+          ? getCombinedCareerStatsForPlayer(p, statsMap)
+          : (statsMap[p.id] || { handsPlayed: 0, vpipPct: '--', pfrPct: '--', threeBetPct: '--', afVal: '--', cbetPct: '--', wtsdPct: '--' });
+        return `
+          <tr>
+            <td class="py-2 pr-2 font-semibold text-zinc-200 truncate max-w-[96px]">${esc(p.name)}</td>
+            <td class="py-2 px-1.5 text-center text-zinc-400">${st.handsPlayed}</td>
+            <td class="py-2 px-1.5 text-center font-bold text-sky-400">${st.vpipPct}</td>
+            <td class="py-2 px-1.5 text-center font-bold text-emerald-400">${st.pfrPct}</td>
+            <td class="py-2 px-1.5 text-center font-bold text-purple-400">${st.threeBetPct}</td>
+            <td class="py-2 px-1.5 text-center font-bold text-amber-400">${st.afVal}</td>
+            <td class="py-2 px-1.5 text-center font-bold text-rose-400">${st.cbetPct}</td>
+            <td class="py-2 pl-1.5 text-center font-bold text-zinc-200">${st.wtsdPct}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== RENDER TAB 3: LỊCH SỬ CÁC VÁN BÀI (HAND HISTORY) ====================
+    function renderHandsHistoryTab() {
+      const tbl = state.currentTable;
+      const allHands = tbl?.live?.hands || [];
+      const recordedHands = allHands.filter(h => (h.actions && h.actions.length > 0) || h.handEnded);
+
+      document.getElementById('handsCountBadge').textContent = recordedHands.length;
+      document.getElementById('handsEmptyState').classList.toggle('hidden', recordedHands.length > 0);
+      document.getElementById('handsActiveContainer').classList.toggle('hidden', recordedHands.length === 0);
+
+      if (recordedHands.length === 0) return;
+
+      // Cập nhật dropdown lọc người chơi
+      const filterEl = document.getElementById('handsPlayerFilter');
+      const prevFilter = filterEl.value || 'ALL';
+      const playerOptions = [`<option value="ALL">Tất cả người chơi</option>`]
+        .concat((tbl.players || []).map(p => `<option value="${p.id}">${esc(p.name)}</option>`));
+      filterEl.innerHTML = playerOptions.join('');
+      if ([...filterEl.options].some(o => o.value === prevFilter)) {
+        filterEl.value = prevFilter;
+      }
+
+      const selectedPid = filterEl.value;
+      const filteredHands = [...recordedHands].reverse().filter(h => {
+        if (selectedPid === 'ALL') return true;
+        return (h.actions || []).some(a => a.playerId === selectedPid) ||
+               (h.winners || []).some(w => w.playerId === selectedPid);
+      });
+
+      document.getElementById('handsHistorySummaryText').textContent =
+        `Hiển thị ${filteredHands.length}/${recordedHands.length} ván trong Bàn #${tbl.tableNumber}`;
+
+      document.getElementById('handsHistoryList').innerHTML = filteredHands.map(h => {
+        const isCurrent = h.handNumber === tbl.live.handNumber && !h.handEnded;
+        const dealerPlayer = tbl.players.find(p => p.id === h.dealerPlayerId);
+
+        // Gom action theo từng vòng Street
+        const groupedByStreet = STREET_SEQUENCE.map(stKey => {
+          const acts = (h.actions || []).filter(a => a.street === stKey);
+          if (!acts.length) return '';
+          const badges = acts.map(a => `
+            <button type="button" onclick="openEditActionModal('${a.id}', ${h.handNumber})" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-800 hover:border-zinc-600 text-[11px] active:scale-95">
+              ${a.position ? `<span class="text-[9px] font-bold text-amber-300">${esc(a.position)}</span>` : ''}
+              <span class="font-semibold text-zinc-200">${esc(a.playerName)}:</span>
+              <span class="font-bold ${ACTION_COLORS[a.type] || 'text-zinc-300'}">${esc(formatActionBadge(a))}</span>
+            </button>
+          `).join('');
+          return `
+            <div class="pt-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">${STREET_LABELS[stKey]}</div>
+              <div class="flex flex-wrap gap-1.5">${badges}</div>
+            </div>
+          `;
+        }).filter(Boolean).join('');
+
+        return `
+          <div class="bg-zinc-900 border ${isCurrent ? 'border-emerald-500/50' : 'border-zinc-800'} rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-white">Ván #${h.handNumber}</span>
+                ${isCurrent
+                  ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">● Đang đánh</span>`
+                  : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 font-semibold">Đã xong</span>`
+                }
+              </div>
+              <span class="text-[10px] text-zinc-500">${dealerPlayer ? `Dealer: ${esc(dealerPlayer.name)}` : ''}</span>
+            </div>
+
+            ${h.winReason ? `
+              <div class="px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-bold">
+                🏆 ${esc(h.winReason)}
+              </div>
+            ` : ''}
+
+            <div class="divide-y divide-zinc-800/60 space-y-1.5">
+              ${groupedByStreet || '<p class="text-xs text-zinc-500">Chưa có lệnh hành động.</p>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== QUẢN LÝ BUY-IN, EDIT, CASH-OUT & KẾT THÚC BÀN ====================
+    function renderShortcuts(containerId, inputId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = `<div class="grid grid-cols-4 gap-1.5">` +
+        SHORTCUTS.map(v => `<button type="button" onclick="addVal('${inputId}',${v})" class="bg-zinc-800 active:scale-95 text-zinc-200 text-xs font-semibold py-2 rounded-lg">+${v}</button>`).join('') +
+        `<button type="button" onclick="clr('${inputId}')" class="bg-rose-500/15 border border-rose-500/20 active:scale-95 text-rose-400 text-xs font-semibold py-2 rounded-lg">Xóa</button></div>`;
+    }
+    const addVal = (id, v) => { const el = document.getElementById(id); el.value = (parseInt(el.value, 10) || 0) + v; el.classList.remove('border-rose-500'); };
+    const clr = id => { const el = document.getElementById(id); el.value = ''; el.classList.remove('border-rose-500'); el.focus(); };
+
     function openBuyinModal(preId = null) {
-      const sel = document.getElementById('playerSelect');
-      const cur = state.currentTable?.players || [];
-      const canAdd = cur.length < MAX_PLAYERS;
+      const sel = document.getElementById('playerSelect'), cur = state.currentTable?.players || [], canAdd = cur.length < MAX_PLAYERS;
       const active = cur.filter(p => p.cashoutChips === null);
       sel.innerHTML = '';
       document.getElementById('newPlayerNameInput').value = '';
       document.getElementById('chipAmountInput').value = '';
+      clearBuyinDuplicateWarning();
 
       if (active.length) {
-        const g = document.createElement('optgroup');
-        g.label = `Đang chơi (${cur.length}/${MAX_PLAYERS})`;
-        sortVi(active.map(p => p.name)).forEach(n => {
-          const p = active.find(x => x.name === n);
-          g.innerHTML += `<option value="${p.id}">${esc(p.name)} (${fmt(p.totalChips)})</option>`;
-        });
+        const g = document.createElement('optgroup'); g.label = `Đang chơi (${cur.length}/${MAX_PLAYERS})`;
+        sortVi(active.map(p => p.name)).forEach(n => { const p = active.find(x => x.name === n); g.innerHTML += `<option value="${p.id}">${esc(p.name)} (${fmt(p.totalChips)})</option>`; });
         sel.appendChild(g);
       }
-
-      const onTable = new Set(cur.map(p => p.name.toLowerCase()));
-      const avail = sortVi(state.roster).filter(n => !onTable.has(n.toLowerCase()));
+      const onTable = new Set(cur.map(p => nameKey(p.name))), avail = sortVi(state.roster).filter(n => !onTable.has(nameKey(n)));
       document.getElementById('maxPlayerNotice').classList.toggle('hidden', canAdd);
-
       if (canAdd) {
         if (avail.length) {
-          const g = document.createElement('optgroup');
-          g.label = 'Danh sách có sẵn (A → Z)';
+          const g = document.createElement('optgroup'); g.label = 'Danh sách có sẵn (A → Z)';
           avail.forEach(n => { g.innerHTML += `<option value="PRESET::${esc(n)}">${esc(n)}</option>`; });
           sel.appendChild(g);
         }
         sel.innerHTML += `<option value="__NEW__">➕ Thêm người chơi mới...</option>`;
       }
-
       sel.value = (preId && active.some(p => p.id === preId)) ? preId : (active[0]?.id || (avail[0] ? `PRESET::${avail[0]}` : '__NEW__'));
       handlePlayerSelectChange();
       openModal('buyinModal');
     }
 
-    const handlePlayerSelectChange = () => document.getElementById('newPlayerNameGroup').classList.toggle('hidden', document.getElementById('playerSelect').value !== '__NEW__');
+    const handlePlayerSelectChange = () => {
+      clearBuyinDuplicateWarning();
+      document.getElementById('newPlayerNameGroup').classList.toggle('hidden', document.getElementById('playerSelect').value !== '__NEW__');
+    };
 
     function handleBuyinSubmit(e) {
       e.preventDefault();
-      const sel = document.getElementById('playerSelect');
-      const nameInp = document.getElementById('newPlayerNameInput');
-      const chipInp = document.getElementById('chipAmountInput');
+      const sel = document.getElementById('playerSelect'), nameInp = document.getElementById('newPlayerNameInput'), chipInp = document.getElementById('chipAmountInput');
       const amt = parseInt(chipInp.value, 10);
-      if (!amt || amt <= 0) {
-        chipInp.classList.add('border-rose-500');
-        return;
-      }
+      if (!amt || amt <= 0) return chipInp.classList.add('border-rose-500');
       if (!state.currentTable) {
         state.currentTable = {
           sessionId: 's_' + Date.now(),
           tableNumber: state.archivedSessions.length + 1,
           createdAt: nowFull(),
           players: [],
-          history: []
+          history: [],
+          live: { handNumber: 1, dealerIndex: 0, currentStreet: 'preflop', hands: [createEmptyHand(1, null)] }
         };
       }
       ensureTableHudStructure(state.currentTable);
@@ -869,29 +2094,30 @@
       let p = null;
 
       if (sel.value === '__NEW__') {
-        const raw = nameInp.value.trim();
-        if (!raw) { nameInp.classList.add('border-rose-500'); return; }
-        p = tbl.players.find(x => x.name.toLowerCase() === raw.toLowerCase());
-        if (p && p.cashoutChips !== null) {
-          showToast(`${p.name} đã cash-out nghỉ trước đó.`, 'warn');
-          return;
+        const cleanName = normalizeName(nameInp.value);
+        if (!cleanName) return nameInp.classList.add('border-rose-500');
+
+        // Chặn tạo nếu trùng tên với bất kỳ người cũ nào (trong bàn hoặc trong danh sách có sẵn)
+        if (isDuplicatePlayerName(cleanName)) {
+          nameInp.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+          const err = document.getElementById('buyinDuplicateError');
+          err.textContent = `⚠️ Tên "${cleanName}" đã tồn tại! Vui lòng nhập một tên khác không trùng.`;
+          err.classList.remove('hidden');
+          nameInp.focus();
+          return showToast(`Trùng tên "${cleanName}"! Không thể tạo người chơi mới.`, 'warn');
         }
-        if (!p) {
-          if (tbl.players.length >= MAX_PLAYERS) {
-            showToast('Bàn đã đủ tối đa 10 người!', 'warn');
-            return;
-          }
-          const finalName = state.roster.find(r => r.toLowerCase() === raw.toLowerCase()) || raw;
-          if (!state.roster.includes(finalName)) state.roster = sortVi([...state.roster, finalName]);
-          p = { id: 'p_' + Date.now(), seat: tbl.players.length + 1, name: finalName, totalChips: 0, buyinCount: 0, cashoutChips: null, endedAt: null };
-          tbl.players.push(p);
-        }
+
+        if (tbl.players.length >= MAX_PLAYERS) return showToast('Bàn đã đủ tối đa 10 người!', 'warn');
+        state.roster = sortVi([...state.roster, cleanName]);
+        p = { id: 'p_' + Date.now(), seat: tbl.players.length + 1, name: cleanName, totalChips: 0, buyinCount: 0, cashoutChips: null, endedAt: null };
+        tbl.players.push(p);
       } else if (sel.value.startsWith('PRESET::')) {
-        if (tbl.players.length >= MAX_PLAYERS) {
-          showToast('Bàn đã đủ tối đa 10 người!', 'warn');
-          return;
+        if (tbl.players.length >= MAX_PLAYERS) return showToast('Bàn đã đủ tối đa 10 người!', 'warn');
+        const presetName = sel.value.replace('PRESET::', '');
+        if (tbl.players.some(x => nameKey(x.name) === nameKey(presetName))) {
+          return showToast(`${presetName} đã có mặt trong bàn rồi!`, 'warn');
         }
-        p = { id: 'p_' + Date.now(), seat: tbl.players.length + 1, name: sel.value.replace('PRESET::', ''), totalChips: 0, buyinCount: 0, cashoutChips: null, endedAt: null };
+        p = { id: 'p_' + Date.now(), seat: tbl.players.length + 1, name: presetName, totalChips: 0, buyinCount: 0, cashoutChips: null, endedAt: null };
         tbl.players.push(p);
       } else {
         p = tbl.players.find(x => x.id === sel.value);
@@ -904,12 +2130,12 @@
       saveState();
       render();
       closeModal('buyinModal');
-      showToast(`+${fmt(amt)} chip cho ${p.name}`, 'success');
+      showToast(`Đã ghi nhận +${fmt(amt)} chip cho ${p.name}`, 'success');
     }
 
     function openEditModal(id) {
-      const p = state.currentTable?.players.find(x => x.id === id);
-      if (!p) return;
+      const p = state.currentTable?.players.find(x => x.id === id); if (!p) return;
+      clearEditDuplicateWarning();
       document.getElementById('editPlayerId').value = p.id;
       document.getElementById('editPlayerName').value = p.name;
       document.getElementById('editPlayerChips').value = p.totalChips;
@@ -919,19 +2145,26 @@
 
     function handleEditSubmit(e) {
       e.preventDefault();
-      const tbl = state.currentTable;
-      const p = tbl?.players.find(x => x.id === document.getElementById('editPlayerId').value);
-      if (!p) return;
+      const tbl = state.currentTable, p = tbl?.players.find(x => x.id === document.getElementById('editPlayerId').value); if (!p) return;
       const old = p.name;
-      const name = document.getElementById('editPlayerName').value.trim();
-      const chips = parseInt(document.getElementById('editPlayerChips').value, 10);
-      const cnt = parseInt(document.getElementById('editPlayerCount').value, 10);
+      const nameInp = document.getElementById('editPlayerName');
+      const name = normalizeName(nameInp.value);
+      const chips = parseInt(document.getElementById('editPlayerChips').value, 10), cnt = parseInt(document.getElementById('editPlayerCount').value, 10);
       if (!name || isNaN(chips) || chips < 0 || isNaN(cnt) || cnt < 1) return;
 
-      p.name = name;
-      p.totalChips = chips;
-      p.buyinCount = cnt;
-      if (!state.roster.includes(name)) state.roster = sortVi([...state.roster, name]);
+      if (isDuplicatePlayerName(name, p.id)) {
+        nameInp.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+        const err = document.getElementById('editDuplicateError');
+        err.textContent = `⚠️ Tên "${name}" đã tồn tại! Hãy chọn tên khác không trùng.`;
+        err.classList.remove('hidden');
+        nameInp.focus();
+        return showToast(`Trùng tên "${name}"!`, 'warn');
+      }
+
+      p.name = name; p.totalChips = chips; p.buyinCount = cnt;
+      if (!state.roster.some(r => nameKey(r) === nameKey(name))) {
+        state.roster = sortVi([...state.roster, name]);
+      }
       tbl.history.unshift({ id: 'h_' + Date.now(), text: `Sửa ${old} → ${name} (${fmt(chips)})`, amount: 0, type: 'edit', time: nowShort() });
       saveState();
       render();
@@ -940,24 +2173,22 @@
     }
 
     function deletePlayerFromTable() {
-      const tbl = state.currentTable;
-      const id = document.getElementById('editPlayerId').value;
-      const p = tbl?.players.find(x => x.id === id);
+      const tbl = state.currentTable, id = document.getElementById('editPlayerId').value, p = tbl?.players.find(x => x.id === id);
       if (!p) return;
-      showConfirm('Xóa người chơi?', `Xóa "${p.name}" khỏi bàn hiện tại?`, () => {
+      showConfirmDialog('Xóa người chơi?', `Xóa "${p.name}" khỏi bàn hiện tại?`, () => {
         tbl.players = tbl.players.filter(x => x.id !== id);
+        tbl.players.forEach((pl, i) => pl.seat = i + 1);
         tbl.history.unshift({ id: 'h_' + Date.now(), text: `Xóa ${p.name}`, amount: 0, type: 'edit', time: nowShort() });
         if (!tbl.players.length) state.currentTable = null;
         saveState();
         render();
         closeModal('editPlayerModal');
-        showToast(`Đã xóa ${p.name}`, 'info');
+        showToast(`Đã xóa ${p.name} khỏi bàn`, 'info');
       });
     }
 
     function openCashoutModal(id) {
-      const p = state.currentTable?.players.find(x => x.id === id);
-      if (!p) return;
+      const p = state.currentTable?.players.find(x => x.id === id); if (!p) return;
       document.getElementById('cashoutPlayerId').value = p.id;
       document.getElementById('cashoutPlayerNameTitle').textContent = p.name;
       document.getElementById('cashoutPlayerBuyinRef').textContent = fmt(p.totalChips);
@@ -967,22 +2198,16 @@
 
     function handleCashoutSubmit(e) {
       e.preventDefault();
-      const tbl = state.currentTable;
-      const p = tbl?.players.find(x => x.id === document.getElementById('cashoutPlayerId').value);
+      const tbl = state.currentTable, p = tbl?.players.find(x => x.id === document.getElementById('cashoutPlayerId').value);
       const val = parseInt(document.getElementById('cashoutChipInput').value, 10);
-      if (!p || isNaN(val) || val < 0) {
-        document.getElementById('cashoutChipInput').classList.add('border-rose-500');
-        return;
-      }
-      const t = nowShort();
-      p.cashoutChips = val;
-      p.endedAt = t;
+      if (!p || isNaN(val) || val < 0) return document.getElementById('cashoutChipInput').classList.add('border-rose-500');
+      const t = nowShort(); p.cashoutChips = val; p.endedAt = t;
       const net = val - p.totalChips;
       tbl.history.unshift({ id: 'h_' + Date.now(), text: `${p.name} Cash-out (${net >= 0 ? '+' : ''}${fmt(net)})`, amount: val, type: 'cashout', time: t });
       saveState();
       render();
       closeModal('cashoutModal');
-      showToast(`${p.name} đã Cash-out ${fmt(val)}`, 'success');
+      showToast(`${p.name} đã Cash-out ${fmt(val)} chip`, 'success');
     }
 
     function openEndTableModal() {
@@ -996,23 +2221,13 @@
       openModal('endTableModal');
     }
 
-    function setZeroEnd(pid) {
-      const el = document.querySelector(`.end-inp[data-pid="${pid}"]`);
-      if (el) { el.value = 0; updateReconcile(); }
-    }
+    function setZeroEnd(pid) { const el = document.querySelector(`.end-inp[data-pid="${pid}"]`); if (el) { el.value = 0; updateReconcile(); } }
 
     function updateReconcile() {
-      const tbl = state.currentTable;
-      const inSum = tbl.players.reduce((s, p) => s + p.totalChips, 0);
+      const tbl = state.currentTable, inSum = tbl.players.reduce((s, p) => s + p.totalChips, 0);
       const earlyOut = tbl.players.filter(p => p.cashoutChips !== null).reduce((s, p) => s + p.cashoutChips, 0);
-      let remOut = 0;
-      document.querySelectorAll('.end-inp').forEach(i => {
-        const v = parseInt(i.value, 10);
-        if (!isNaN(v) && v >= 0) remOut += v;
-      });
-      const outSum = earlyOut + remOut;
-      const diff = outSum - inSum;
-      const box = document.getElementById('reconcileBox');
+      let remOut = 0; document.querySelectorAll('.end-inp').forEach(i => { const v = parseInt(i.value, 10); if (!isNaN(v) && v >= 0) remOut += v; });
+      const outSum = earlyOut + remOut, diff = outSum - inSum, box = document.getElementById('reconcileBox');
       const cls = diff === 0 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : diff < 0 ? 'border-rose-500/40 bg-rose-500/15 text-rose-300' : 'border-amber-500/40 bg-amber-500/15 text-amber-200';
       const msg = diff === 0 ? '✅ Khớp chip 100%' : diff < 0 ? `⚠️ THIẾU ${fmt(Math.abs(diff))} chip!` : `⚠️ THỪA ${fmt(diff)} chip!`;
       box.className = `mb-3 p-3 rounded-xl border text-xs ${cls}`;
@@ -1020,25 +2235,15 @@
     }
 
     async function confirmEndTable() {
-      const tbl = state.currentTable;
-      const inps = Array.from(document.querySelectorAll('.end-inp'));
+      const tbl = state.currentTable, inps = Array.from(document.querySelectorAll('.end-inp'));
       if (inps.some(i => i.value === '' || isNaN(parseInt(i.value, 10)) || parseInt(i.value, 10) < 0)) {
-        showToast('Vui lòng nhập đủ chip cuối cho người còn lại!', 'warn');
-        return;
+        return showToast('Vui lòng nhập đủ chip cuối cho người còn lại!', 'warn');
       }
       const t = nowShort();
-      inps.forEach(i => {
-        const p = tbl.players.find(x => x.id === i.dataset.pid);
-        if (p) {
-          p.cashoutChips = parseInt(i.value, 10);
-          p.endedAt = t;
-        }
-      });
-
-      ensureTableHudStructure(tbl);
-      const hudStatsMap = calculateTableHudStats(tbl);
+      inps.forEach(i => { const p = tbl.players.find(x => x.id === i.dataset.pid); if (p) { p.cashoutChips = parseInt(i.value, 10); p.endedAt = t; } });
       const totalBuyin = tbl.players.reduce((s, p) => s + p.totalChips, 0);
       const totalCashout = tbl.players.reduce((s, p) => s + (p.cashoutChips || 0), 0);
+      const { statsMap, totalHands } = calculateTableHudStats(tbl);
 
       const pkg = {
         sessionId: tbl.sessionId,
@@ -1049,689 +2254,43 @@
         totalCashout,
         discrepancy: totalCashout - totalBuyin,
         totalBuyinCount: tbl.players.reduce((s, p) => s + p.buyinCount, 0),
-        totalHandsPlayed: tbl.live.hands.filter(h => h.actions && h.actions.length > 0).length,
+        totalHandsRecorded: totalHands,
         syncedToGithub: false,
         players: tbl.players.map(p => ({
-          id: p.id,
+          playerId: p.id,
+          seat: p.seat || 0,
           name: p.name,
           buyinChips: p.totalChips,
           buyinCount: p.buyinCount,
           cashoutChips: p.cashoutChips,
           netProfit: (p.cashoutChips || 0) - p.totalChips,
           endedAt: p.endedAt,
-          hudStats: hudStatsMap[p.id] || getEmptyHudStats()
+          hudStats: statsMap[p.id] || null
         })),
         transactions: tbl.history,
-        handsLog: tbl.live.hands
+        liveHands: tbl.live?.hands || []
       };
 
       state.archivedSessions.unshift(pkg);
+      // Cộng dồn toàn bộ chỉ số HUD của bàn vừa kết thúc vào kho HUD dài hạn (Career HUD)
+      rebuildCareerHudFromArchives();
+
       state.currentTable = null;
+      undoStack = [];
+      redoStack = [];
       saveState();
       closeModal('endTableModal');
       switchTab('archive');
-      showToast(`Đã đóng gói Bàn #${pkg.tableNumber}`, 'success');
+      showToast(`Đã đóng gói Bàn #${pkg.tableNumber} & lưu HUD vào kho dài hạn!`, 'success');
       await pushToGithub(pkg.sessionId, true);
     }
 
-    // ==================== LOGIC VỊ TRÍ D / SB / BB & POKER HUD ====================
+    // ==================== LỊCH SỬ BÀN: XEM CHI TIẾT, SỬA CÂN BẰNG CHIP & COPY DATA ====================
+    let viewingArchiveSessionId = null;
+    let isArchiveEditMode = false;
 
-    /**
-     * Tính toán vị trí D, SB, BB cho danh sách người chơi đang ngồi (chưa cash-out)
-     * Quy tắc chuẩn Poker:
-     * - Bàn >= 3 người: D = index, SB = (index + 1) % n, BB = (index + 2) % n
-     * - Heads-up (2 người): D đồng thời là SB = index, BB = (index + 1) % 2
-     */
-    function getActiveTablePositions(tbl) {
-      const activePlayers = (tbl?.players || []).filter(p => p.cashoutChips === null);
-      const n = activePlayers.length;
-      if (n === 0) return { activePlayers: [], posByPlayerId: {}, orderedPlayers: [] };
-
-      ensureTableHudStructure(tbl);
-      const dIdx = ((tbl.live.dealerIndex % n) + n) % n;
-      const posByPlayerId = {};
-
-      if (n === 1) {
-        posByPlayerId[activePlayers[0].id] = ['D'];
-      } else if (n === 2) {
-        const sbIdx = dIdx;
-        const bbIdx = (dIdx + 1) % 2;
-        posByPlayerId[activePlayers[sbIdx].id] = ['D', 'SB'];
-        posByPlayerId[activePlayers[bbIdx].id] = ['BB'];
-      } else {
-        const sbIdx = (dIdx + 1) % n;
-        const bbIdx = (dIdx + 2) % n;
-        posByPlayerId[activePlayers[dIdx].id] = ['D'];
-        posByPlayerId[activePlayers[sbIdx].id] = ['SB'];
-        posByPlayerId[activePlayers[bbIdx].id] = ['BB'];
-      }
-
-      // Sắp xếp thứ tự hiển thị thuận tiện: Preflop ưu tiên UTG -> ... -> D -> SB -> BB; Postflop ưu tiên SB -> BB -> ... -> D
-      const street = tbl.live.currentStreet || 'preflop';
-      let startIdx = 0;
-      if (n >= 3) {
-        startIdx = street === 'preflop' ? (dIdx + 3) % n : (dIdx + 1) % n;
-      } else if (n === 2) {
-        startIdx = street === 'preflop' ? dIdx : (dIdx + 1) % 2;
-      }
-
-      const orderedPlayers = [];
-      for (let i = 0; i < n; i++) {
-        orderedPlayers.push(activePlayers[(startIdx + i) % n]);
-      }
-
-      return { activePlayers, posByPlayerId, orderedPlayers, dIdx };
-    }
-
-    function openSetDealerModal() {
-      const tbl = state.currentTable;
-      if (!tbl) return;
-      const { activePlayers, dIdx } = getActiveTablePositions(tbl);
-      document.getElementById('dealerChoicesList').innerHTML = activePlayers.map((p, idx) => `
-        <button type="button" onclick="selectDealerIndex(${idx})" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl border text-xs font-semibold ${idx === dIdx ? 'bg-amber-500/15 border-amber-500 text-amber-300' : 'bg-zinc-950 border-zinc-800 text-zinc-200'}">
-          <span>Ghế #${p.seat || idx + 1} • ${esc(p.name)}</span>
-          <span>${idx === dIdx ? '🔘 Đang làm D' : 'Chọn làm D'}</span>
-        </button>
-      `).join('');
-      openModal('setDealerModal');
-    }
-
-    function selectDealerIndex(idx) {
-      const tbl = state.currentTable;
-      if (!tbl) return;
-      ensureTableHudStructure(tbl);
-      tbl.live.dealerIndex = idx;
-      const curHand = getCurrentHand(tbl);
-      const active = tbl.players.filter(p => p.cashoutChips === null);
-      if (curHand && active[idx]) {
-        curHand.dealerPlayerId = active[idx].id;
-      }
-      saveState();
-      render();
-      closeModal('setDealerModal');
-      showToast('Đã cập nhật vị trí D / SB / BB', 'success');
-    }
-
-    function getCurrentHand(tbl) {
-      ensureTableHudStructure(tbl);
-      return tbl.live.hands[tbl.live.hands.length - 1];
-    }
-
-    function setStreet(street) {
-      const tbl = state.currentTable;
-      if (!tbl) return;
-      ensureTableHudStructure(tbl);
-      tbl.live.currentStreet = street;
-      saveState();
-      render();
-    }
-
-    function startNewHand() {
-      const tbl = state.currentTable;
-      if (!tbl) return;
-      ensureTableHudStructure(tbl);
-      const active = tbl.players.filter(p => p.cashoutChips === null);
-      if (active.length < 2) {
-        showToast('Cần ít nhất 2 người đang ngồi để chia ván mới!', 'warn');
-        return;
-      }
-      tbl.live.handNumber += 1;
-      tbl.live.dealerIndex = (tbl.live.dealerIndex + 1) % active.length;
-      tbl.live.currentStreet = 'preflop';
-      tbl.live.hands.push({
-        handNumber: tbl.live.handNumber,
-        dealerPlayerId: active[tbl.live.dealerIndex]?.id || null,
-        handEnded: false,
-        winReason: '',
-        actions: []
-      });
-      saveState();
-      render();
-      showToast(`Ván #${tbl.live.handNumber} • Đã xoay D / SB / BB`, 'success');
-    }
-
-    // ==================== SẮP XẾP CHỖ NGỒI & CHỌN DEALER (D) ====================
-    function openSeatAndDealerModal() {
-      const tbl = state.currentTable;
-      if (!tbl) return;
-      ensureTableHudStructure(tbl);
-      const active = tbl.players.filter(p => p.cashoutChips === null);
-      if (!active.length) {
-        showToast('Không có người chơi đang ngồi trên bàn!', 'warn');
-        return;
-      }
-      draftSeatOrderIds = active.map(p => p.id);
-      const safeDIdx = ((tbl.live.dealerIndex % active.length) + active.length) % active.length;
-      draftDealerPlayerId = active[safeDIdx]?.id || active[0].id;
-      renderSeatAndDealerModal();
-      openModal('seatAndDealerModal');
-    }
-
-    function moveDraftSeat(index, direction) {
-      const target = index + direction;
-      if (target < 0 || target >= draftSeatOrderIds.length) return;
-      const temp = draftSeatOrderIds[index];
-      draftSeatOrderIds[index] = draftSeatOrderIds[target];
-      draftSeatOrderIds[target] = temp;
-      renderSeatAndDealerModal();
-    }
-
-    function selectDraftDealer(playerId) {
-      draftDealerPlayerId = playerId;
-      renderSeatAndDealerModal();
-    }
-
-    function computePositionsForIds(orderedIds, dealerId) {
-      const n = orderedIds.length;
-      const map = {};
-      if (n === 0) return map;
-      let dIdx = orderedIds.indexOf(dealerId);
-      if (dIdx === -1) dIdx = 0;
-
-      if (n === 1) {
-        map[orderedIds[0]] = ['D'];
-      } else if (n === 2) {
-        const sbIdx = dIdx;
-        const bbIdx = (dIdx + 1) % 2;
-        map[orderedIds[sbIdx]] = ['D', 'SB'];
-        map[orderedIds[bbIdx]] = ['BB'];
-      } else {
-        const sbIdx = (dIdx + 1) % n;
-        const bbIdx = (dIdx + 2) % n;
-        map[orderedIds[dIdx]] = ['D'];
-        map[orderedIds[sbIdx]] = ['SB'];
-        map[orderedIds[bbIdx]] = ['BB'];
-      }
-      return map;
-    }
-
-    function renderSeatAndDealerModal() {
-      const tbl = state.currentTable;
-      if (!tbl) return;
-      const posMap = computePositionsForIds(draftSeatOrderIds, draftDealerPlayerId);
-      const getPlayer = id => tbl.players.find(p => p.id === id);
-
-      const dName = getPlayer(draftSeatOrderIds.find(id => (posMap[id] || []).includes('D')))?.name || '--';
-      const sbName = getPlayer(draftSeatOrderIds.find(id => (posMap[id] || []).includes('SB')))?.name || '--';
-      const bbName = getPlayer(draftSeatOrderIds.find(id => (posMap[id] || []).includes('BB')))?.name || '--';
-
-      document.getElementById('seatSetupPreviewBanner').innerHTML = `
-        <span><strong class="text-amber-400">D:</strong> ${esc(dName)}</span>
-        <span><strong class="text-sky-400">SB:</strong> ${esc(sbName)}</span>
-        <span><strong class="text-rose-400">BB:</strong> ${esc(bbName)}</span>
-      `;
-
-      document.getElementById('seatSetupList').innerHTML = draftSeatOrderIds.map((pid, idx) => {
-        const p = getPlayer(pid);
-        if (!p) return '';
-        const isDealer = pid === draftDealerPlayerId;
-        const badges = (posMap[pid] || []).map(pos => {
-          const cls = pos === 'D'
-            ? 'bg-amber-400 text-zinc-950 font-black'
-            : pos === 'SB'
-              ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold'
-              : 'bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold';
-          return `<span class="text-[10px] px-1.5 py-0.5 rounded ${cls}">${pos}</span>`;
-        }).join(' ');
-
-        return `
-          <div class="bg-zinc-950 border ${isDealer ? 'border-amber-500/50' : 'border-zinc-800'} rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-6 h-6 rounded-lg bg-zinc-900 border border-zinc-700 text-[11px] font-bold text-zinc-300 flex items-center justify-center shrink-0">G${idx + 1}</span>
-              <span class="font-bold text-xs text-white truncate">${esc(p.name)}</span>
-              <div class="flex items-center gap-1 shrink-0">${badges}</div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="selectDraftDealer('${pid}')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold transition ${isDealer ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'}">
-                ${isDealer ? '🔘 D' : 'Chọn D'}
-              </button>
-              <button type="button" onclick="moveDraftSeat(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-200 disabled:opacity-30 text-xs font-bold active:scale-95">↑</button>
-              <button type="button" onclick="moveDraftSeat(${idx}, 1)" ${idx === draftSeatOrderIds.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-200 disabled:opacity-30 text-xs font-bold active:scale-95">↓</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function confirmSeatAndDealerSetup() {
-      const tbl = state.currentTable;
-      if (!tbl) return;
-      ensureTableHudStructure(tbl);
-
-      // Sắp xếp lại mảng tbl.players theo đúng thứ tự ghế đã chốt (giữ người đã cash-out ở cuối)
-      const activeMap = new Map(tbl.players.filter(p => p.cashoutChips === null).map(p => [p.id, p]));
-      const inactivePlayers = tbl.players.filter(p => p.cashoutChips !== null);
-
-      const reorderedActive = draftSeatOrderIds.map((id, idx) => {
-        const p = activeMap.get(id);
-        if (p) p.seat = idx + 1;
-        return p;
-      }).filter(Boolean);
-
-      tbl.players = [...reorderedActive, ...inactivePlayers];
-      const newDealerIdx = Math.max(0, reorderedActive.findIndex(p => p.id === draftDealerPlayerId));
-      tbl.live.dealerIndex = newDealerIdx;
-
-      const curHand = getCurrentHand(tbl);
-      if (curHand && reorderedActive[newDealerIdx]) {
-        curHand.dealerPlayerId = reorderedActive[newDealerIdx].id;
-      }
-
-      saveState();
-      render();
-      closeModal('seatAndDealerModal');
-      showToast('Đã chốt thứ tự ghế & vị trí D / SB / BB!', 'success');
-    }
-
-    // ==================== ENGINE TRẠNG THÁI VÒNG CƯỢC, LƯỢT ĐI & TỰ ĐỘNG CHUYỂN VÒNG ====================
-    /**
-     * Phân tích trạng thái chi tiết của ván hiện tại:
-     * - Ai đã Fold, ai đã All-in
-     * - Mức cược (betLevel) trong vòng hiện tại: 0 (chưa bet/raise), 1 (Bet/Raise), 2 (3-Bet), 3 (4-Bet), 4 (5-Bet), 5 (6-Bet)
-     * - Ai đang đến lượt hành động tiếp theo (nextActorId)
-     * - Trạng thái kết thúc vòng cược hoặc kết thúc ván
-     */
-    function analyzeHandState(tbl) {
-      ensureTableHudStructure(tbl);
-      const { activePlayers, posByPlayerId, orderedPlayers } = getActiveTablePositions(tbl);
-      const hand = getCurrentHand(tbl);
-      const actions = hand?.actions || [];
-      const street = tbl.live.currentStreet || 'preflop';
-
-      const foldedIds = new Set(actions.filter(a => a.type === 'fold').map(a => a.playerId));
-      const allinIds = new Set(actions.filter(a => a.type === 'allin').map(a => a.playerId));
-
-      // Những người chưa Fold
-      const alivePlayers = orderedPlayers.filter(p => !foldedIds.has(p.id));
-      // Những người còn có thể hành động (chưa Fold và chưa All-in)
-      const actionablePlayers = alivePlayers.filter(p => !allinIds.has(p.id));
-
-      // Tính mức betLevel và người nâng mức cược cuối cùng trong vòng (street) hiện tại
-      const streetActions = actions.filter(a => a.street === street);
-      let betLevel = 0;
-      let lastAggressorId = null;
-
-      streetActions.forEach(a => {
-        if (a.type === 'bet' || a.type === 'cbet' || a.type === 'raise') {
-          betLevel = Math.max(betLevel, 1);
-          lastAggressorId = a.playerId;
-        } else if (a.type === '3bet') {
-          betLevel = Math.max(betLevel, 2);
-          lastAggressorId = a.playerId;
-        } else if (a.type === '4bet') {
-          betLevel = Math.max(betLevel, 3);
-          lastAggressorId = a.playerId;
-        } else if (a.type === '5bet') {
-          betLevel = Math.max(betLevel, 4);
-          lastAggressorId = a.playerId;
-        } else if (a.type === '6bet') {
-          betLevel = 5;
-          lastAggressorId = a.playerId;
-        } else if (a.type === 'allin') {
-          if (betLevel < 5) betLevel += 1;
-          lastAggressorId = a.playerId;
-        }
-      });
-
-      // Xác định những người đã khớp mức cược hiện tại trong vòng này
-      // Từ sau hành động của lastAggressorId (hoặc từ đầu vòng nếu chưa có aggressor), ai đã hành động (check/call/aggressor) thì coi là đã khớp
-      const matchedIds = new Set();
-      let seenAggressor = lastAggressorId === null;
-      streetActions.forEach(a => {
-        if (lastAggressorId && a.playerId === lastAggressorId && AGGRESSIVE_ACTIONS.includes(a.type)) {
-          matchedIds.clear();
-          matchedIds.add(a.playerId);
-          seenAggressor = true;
-        } else if (seenAggressor) {
-          if (a.type === 'call' || a.type === 'check' || a.type === 'showdown') {
-            matchedIds.add(a.playerId);
-          }
-        }
-      });
-
-      // Tìm người tiếp theo cần hành động theo đúng thứ tự ngồi (orderedPlayers)
-      let nextActor = null;
-      if (!hand.handEnded && alivePlayers.length > 1 && actionablePlayers.length > 0 && street !== 'showdown') {
-        // Nếu đã có hành động trong vòng này, bắt đầu tìm từ người đứng ngay sau người vừa hành động cuối cùng
-        let searchStartIdx = 0;
-        if (streetActions.length > 0) {
-          const lastActPid = streetActions[streetActions.length - 1].playerId;
-          const lastIdx = orderedPlayers.findIndex(p => p.id === lastActPid);
-          if (lastIdx !== -1) {
-            searchStartIdx = (lastIdx + 1) % orderedPlayers.length;
-          }
-        }
-
-        for (let i = 0; i < orderedPlayers.length; i++) {
-          const candidate = orderedPlayers[(searchStartIdx + i) % orderedPlayers.length];
-          if (foldedIds.has(candidate.id) || allinIds.has(candidate.id)) continue;
-          if (!matchedIds.has(candidate.id)) {
-            nextActor = candidate;
-            break;
-          }
-        }
-      } else if (street === 'showdown' && alivePlayers.length > 1) {
-        nextActor = alivePlayers.find(p => !matchedIds.has(p.id)) || null;
-      }
-
-      const isStreetComplete =
-        !hand.handEnded &&
-        alivePlayers.length > 1 &&
-        street !== 'showdown' &&
-        (actionablePlayers.length === 0 || (actionablePlayers.length === 1 && matchedIds.has(actionablePlayers[0].id)) || nextActor === null);
-
-      return {
-        activePlayers,
-        posByPlayerId,
-        orderedPlayers,
-        foldedIds,
-        allinIds,
-        alivePlayers,
-        actionablePlayers,
-        betLevel,
-        lastAggressorId,
-        matchedIds,
-        nextActor,
-        isStreetComplete
-      };
-    }
-
-    /**
-     * Ghi nhận 1 hành động của người chơi, tự động nâng cấp C-Bet nếu hợp lệ,
-     * sau đó tự động kiểm tra điều kiện kết thúc ván hoặc tự động chuyển vòng (Flop -> Turn -> River -> Showdown)
-     */
-    function recordPlayerAction(playerId, rawType) {
-      const tbl = state.currentTable;
-      if (!tbl) return;
-      ensureTableHudStructure(tbl);
-      const hand = getCurrentHand(tbl);
-      if (hand.handEnded) {
-        showToast('Ván này đã kết thúc! Bấm "Ván mới ↻" để chia ván tiếp theo.', 'info');
-        return;
-      }
-
-      const street = tbl.live.currentStreet || 'preflop';
-      const player = tbl.players.find(p => p.id === playerId);
-      if (!player) return;
-
-      let finalType = rawType;
-
-      // Tự động phân loại C-Bet ở Flop nếu người này là Preflop Aggressor cuối cùng và Bet đầu tiên ở Flop
-      if (street === 'flop' && rawType === 'bet') {
-        const preflopRaises = hand.actions.filter(a => a.street === 'preflop' && PREFLOP_RAISE_ACTIONS.includes(a.type));
-        const lastPreflopAggressorId = preflopRaises.length ? preflopRaises[preflopRaises.length - 1].playerId : null;
-        const flopBetsBefore = hand.actions.some(a => a.street === 'flop' && (a.type === 'bet' || a.type === 'cbet'));
-        if (lastPreflopAggressorId === playerId && !flopBetsBefore) {
-          finalType = 'cbet';
-        }
-      }
-
-      const { posByPlayerId } = getActiveTablePositions(tbl);
-      const posLabel = (posByPlayerId[playerId] || []).join('/');
-
-      hand.actions.push({
-        id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        playerId,
-        playerName: player.name,
-        position: posLabel,
-        street,
-        type: finalType,
-        time: nowShort()
-      });
-
-      // Kiểm tra trạng thái sau khi ghi lệnh để tự động chuyển vòng hoặc kết thúc ván
-      const postState = analyzeHandState(tbl);
-
-      if (postState.alivePlayers.length === 1) {
-        // Tất cả đều Fold chỉ còn lại 1 người thắng pot
-        const winner = postState.alivePlayers[0];
-        hand.handEnded = true;
-        hand.winReason = `${winner.name} thắng pot (tất cả Fold)`;
-        showToast(`🏆 ${winner.name} thắng ván #${tbl.live.handNumber} (tất cả Fold)!`, 'success');
-      } else if (postState.actionablePlayers.length === 0 && street !== 'showdown') {
-        // Tất cả người còn lại đều đã All-in -> nhảy thẳng tới Showdown
-        tbl.live.currentStreet = 'showdown';
-        showToast('🔥 Tất cả đã All-in! Chuyển thẳng tới Showdown (SD)', 'warn');
-      } else if (postState.isStreetComplete) {
-        // Vòng cược hiện tại đã Call / Check xong -> tự động chuyển sang vòng tiếp theo
-        const curIdx = STREET_SEQUENCE.indexOf(street);
-        if (curIdx !== -1 && curIdx < STREET_SEQUENCE.length - 1) {
-          const nextStreet = STREET_SEQUENCE[curIdx + 1];
-          tbl.live.currentStreet = nextStreet;
-          showToast(`⚡ Xong vòng ${STREET_LABELS[street]} → Chuyển sang ${STREET_LABELS[nextStreet]}`, 'success');
-        }
-      }
-
-      saveState();
-      render();
-    }
-
-    function undoLastAction() {
-      const tbl = state.currentTable;
-      if (!tbl) return;
-      const hand = getCurrentHand(tbl);
-      if (!hand || !hand.actions.length) return;
-      const removed = hand.actions.pop();
-      hand.handEnded = false;
-      hand.winReason = '';
-      // Đưa vòng cược hiện tại về đúng vòng của lệnh cuối cùng còn lại (hoặc preflop)
-      const lastRemaining = hand.actions[hand.actions.length - 1];
-      tbl.live.currentStreet = lastRemaining ? lastRemaining.street : 'preflop';
-      saveState();
-      render();
-      showToast(`Đã hoàn tác: ${removed.playerName} (${ACTION_LABELS[removed.type] || removed.type})`, 'info');
-    }
-
-    function openEditActionModal(actionId) {
-      const tbl = state.currentTable;
-      if (!tbl) return;
-      const hand = getCurrentHand(tbl);
-      const act = hand?.actions.find(a => a.id === actionId);
-      if (!act) return;
-
-      document.getElementById('editActionId').value = act.id;
-      document.getElementById('editActionSubtitle').textContent = `${act.playerName} ${act.position ? `(${act.position})` : ''} • Vòng ${STREET_LABELS[act.street]}`;
-
-      const optionsByStreet = {
-        preflop: ['fold', 'check', 'call', 'raise', '3bet', '4bet', '5bet', '6bet', 'allin'],
-        flop: ['check', 'bet', 'cbet', 'call', 'raise', '3bet', '4bet', '5bet', '6bet', 'allin', 'fold'],
-        turn: ['check', 'bet', 'call', 'raise', '3bet', '4bet', '5bet', '6bet', 'allin', 'fold'],
-        river: ['check', 'bet', 'call', 'raise', '3bet', '4bet', '5bet', '6bet', 'allin', 'fold'],
-        showdown: ['showdown', 'fold']
-      };
-      const choices = optionsByStreet[act.street] || Object.keys(ACTION_LABELS);
-
-      document.getElementById('editActionChoicesGrid').innerHTML = choices.map(type => `
-        <button type="button" onclick="applyEditAction('${type}')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition ${act.type === type ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-zinc-950 border-zinc-800 text-zinc-200 active:scale-95'}">
-          ${ACTION_LABELS[type]}
-        </button>
-      `).join('');
-
-      openModal('editActionModal');
-    }
-
-    function applyEditAction(newType) {
-      const tbl = state.currentTable;
-      const hand = getCurrentHand(tbl);
-      const id = document.getElementById('editActionId').value;
-      const act = hand?.actions.find(a => a.id === id);
-      if (!act) return;
-      act.type = newType;
-      hand.handEnded = false;
-      hand.winReason = '';
-      saveState();
-      render();
-      closeModal('editActionModal');
-      showToast(`Đã đổi lệnh thành ${ACTION_LABELS[newType]}`, 'success');
-    }
-
-    function deleteEditedAction() {
-      const tbl = state.currentTable;
-      const hand = getCurrentHand(tbl);
-      const id = document.getElementById('editActionId').value;
-      if (!hand) return;
-      hand.actions = hand.actions.filter(a => a.id !== id);
-      hand.handEnded = false;
-      hand.winReason = '';
-      saveState();
-      render();
-      closeModal('editActionModal');
-      showToast('Đã xóa lệnh và tính lại chỉ số HUD', 'info');
-    }
-
-    // ==================== ENGINE TÍNH TOÁN 6 CHỈ SỐ POKER HUD TỪ RAW LOG ====================
-    function getEmptyHudStats() {
-      return {
-        handsPlayed: 0,
-        vpipCount: 0,
-        pfrCount: 0,
-        threeBetOpps: 0,
-        threeBetCount: 0,
-        postflopBetsRaises: 0,
-        postflopCalls: 0,
-        cbetOpps: 0,
-        cbetCount: 0,
-        sawFlopCount: 0,
-        wtsdCount: 0,
-        vpipPct: 0,
-        pfrPct: 0,
-        threeBetPct: 0,
-        afValue: '0.0',
-        cbetPct: 0,
-        wtsdPct: 0
-      };
-    }
-
-    function calculateTableHudStats(tbl) {
-      const statsById = {};
-      (tbl?.players || []).forEach(p => {
-        statsById[p.id] = getEmptyHudStats();
-      });
-      if (!tbl?.live?.hands) return statsById;
-
-      const validHands = tbl.live.hands.filter(h => Array.isArray(h.actions) && h.actions.length > 0);
-
-      validHands.forEach(hand => {
-        const actions = hand.actions;
-        const participants = new Set(actions.map(a => a.playerId));
-
-        participants.forEach(pid => {
-          if (!statsById[pid]) statsById[pid] = getEmptyHudStats();
-          statsById[pid].handsPlayed += 1;
-        });
-
-        // 1. Phân tích Preflop (VPIP, PFR, 3-Bet)
-        const preflopActions = actions.filter(a => a.street === 'preflop');
-        const vpipInHand = new Set();
-        const pfrInHand = new Set();
-        const threeBetOppInHand = new Set();
-        const threeBetInHand = new Set();
-
-        let raiseLevel = 0; // 0 = chưa ai raise, 1 = đã có Open Raise, 2+ = 3-Bet trở lên
-        preflopActions.forEach(a => {
-          const pid = a.playerId;
-          if (raiseLevel === 1) {
-            threeBetOppInHand.add(pid);
-          }
-          if (a.type === 'call') {
-            vpipInHand.add(pid);
-          } else if (a.type === 'raise') {
-            vpipInHand.add(pid);
-            pfrInHand.add(pid);
-            if (raiseLevel === 1) {
-              threeBetInHand.add(pid);
-            }
-            raiseLevel += 1;
-          } else if (['3bet', '4bet', '5bet', '6bet'].includes(a.type)) {
-            vpipInHand.add(pid);
-            pfrInHand.add(pid);
-            if (raiseLevel === 1) {
-              threeBetOppInHand.add(pid);
-              threeBetInHand.add(pid);
-            }
-            raiseLevel = Math.max(2, raiseLevel + 1);
-          } else if (a.type === 'allin') {
-            vpipInHand.add(pid);
-            pfrInHand.add(pid);
-            if (raiseLevel === 1) {
-              threeBetOppInHand.add(pid);
-              threeBetInHand.add(pid);
-            }
-            raiseLevel += 1;
-          }
-        });
-
-        vpipInHand.forEach(pid => statsById[pid].vpipCount += 1);
-        pfrInHand.forEach(pid => statsById[pid].pfrCount += 1);
-        threeBetOppInHand.forEach(pid => statsById[pid].threeBetOpps += 1);
-        threeBetInHand.forEach(pid => statsById[pid].threeBetCount += 1);
-
-        // 2. Xác định Preflop Aggressor cuối cùng cho C-Bet ở Flop
-        const pfRaises = preflopActions.filter(a => PREFLOP_RAISE_ACTIONS.includes(a.type));
-        const pfaId = pfRaises.length ? pfRaises[pfRaises.length - 1].playerId : null;
-
-        // 3. Phân tích Postflop (Flop, Turn, River) cho AF, C-Bet và Saw Flop
-        const postflopStreets = ['flop', 'turn', 'river'];
-        const postflopActions = actions.filter(a => postflopStreets.includes(a.street));
-        const flopActions = actions.filter(a => a.street === 'flop');
-
-        const sawFlopPlayers = new Set(flopActions.map(a => a.playerId));
-        sawFlopPlayers.forEach(pid => {
-          if (statsById[pid]) statsById[pid].sawFlopCount += 1;
-        });
-
-        // C-Bet: PFA có mặt ở Flop và có hành động tại Flop
-        if (pfaId && sawFlopPlayers.has(pfaId) && statsById[pfaId]) {
-          statsById[pfaId].cbetOpps += 1;
-          const firstFlopAggressive = flopActions.find(a => AGGRESSIVE_ACTIONS.includes(a.type));
-          if (firstFlopAggressive && firstFlopAggressive.playerId === pfaId) {
-            statsById[pfaId].cbetCount += 1;
-          }
-        }
-
-        // AF (Aggression Factor): (Bet + C-Bet + Raise + 3..6Bet + All-in) / Call sau Flop
-        postflopActions.forEach(a => {
-          const st = statsById[a.playerId];
-          if (!st) return;
-          if (AGGRESSIVE_ACTIONS.includes(a.type)) {
-            st.postflopBetsRaises += 1;
-          } else if (a.type === 'call') {
-            st.postflopCalls += 1;
-          }
-        });
-
-        // 4. Showdown (WTSD)
-        const sdActions = actions.filter(a => a.street === 'showdown' && a.type === 'showdown');
-        const wtsdPlayers = new Set(sdActions.map(a => a.playerId));
-        wtsdPlayers.forEach(pid => {
-          if (statsById[pid]) {
-            if (!sawFlopPlayers.has(pid)) {
-              statsById[pid].sawFlopCount += 1;
-            }
-            statsById[pid].wtsdCount += 1;
-          }
-        });
-      });
-
-      Object.values(statsById).forEach(st => {
-        st.vpipPct = st.handsPlayed > 0 ? Math.round((st.vpipCount / st.handsPlayed) * 100) : 0;
-        st.pfrPct = st.handsPlayed > 0 ? Math.round((st.pfrCount / st.handsPlayed) * 100) : 0;
-        st.threeBetPct = st.threeBetOpps > 0 ? Math.round((st.threeBetCount / st.threeBetOpps) * 100) : 0;
-        st.afValue = st.postflopCalls > 0
-          ? (st.postflopBetsRaises / st.postflopCalls).toFixed(1)
-          : (st.postflopBetsRaises > 0 ? '∞' : '0.0');
-        st.cbetPct = st.cbetOpps > 0 ? Math.round((st.cbetCount / st.cbetOpps) * 100) : 0;
-        st.wtsdPct = st.sawFlopCount > 0 ? Math.round((st.wtsdCount / st.sawFlopCount) * 100) : 0;
-      });
-
-      return statsById;
-    }
-
-    // ==================== LỊCH SỬ BÀN: CHỈNH SỬA CHIP & COPY DATA ====================
     function openSessionDetail(sid) {
-      const s = state.archivedSessions.find(x => x.sessionId === sid);
-      if (!s) return;
-      currentEditingSessionId = sid;
+      viewingArchiveSessionId = sid;
       isArchiveEditMode = false;
       renderSessionDetailModal();
       openModal('sessionDetailModal');
@@ -1742,35 +2301,96 @@
       renderSessionDetailModal();
     }
 
-    function updateArchiveEditPreview() {
-      const s = state.archivedSessions.find(x => x.sessionId === currentEditingSessionId);
+    function renderSessionDetailModal() {
+      const s = state.archivedSessions.find(x => x.sessionId === viewingArchiveSessionId);
       if (!s) return;
-      let newOutSum = 0;
-      document.querySelectorAll('.archive-cashout-inp').forEach(inp => {
-        const val = parseInt(inp.value, 10);
-        newOutSum += (!isNaN(val) && val >= 0) ? val : 0;
-      });
-      const diff = newOutSum - s.totalBuyin;
-      const banner = document.getElementById('detailReconcileBanner');
-      if (banner) {
-        banner.className = `p-2.5 rounded-xl border font-semibold ${diff === 0 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'}`;
-        banner.textContent = `${diff === 0 ? '✅ Khớp chip 100%' : `⚠️ Lệch ${diff > 0 ? '+' : ''}${fmt(diff)} chip`} • In ${fmt(s.totalBuyin)} / Out ${fmt(newOutSum)}`;
+
+      document.getElementById('detailModalTitle').textContent = `📦 Bàn #${s.tableNumber}`;
+      document.getElementById('detailModalSubtitle').textContent = `${s.createdAt} → ${s.endedAt}`;
+
+      document.getElementById('detailToggleEditBtn').classList.toggle('hidden', isArchiveEditMode);
+      document.getElementById('detailEditSaveBar').classList.toggle('hidden', !isArchiveEditMode);
+      document.getElementById('detailDefaultActionBar').classList.toggle('hidden', isArchiveEditMode);
+
+      const diffTxt = s.discrepancy === 0 ? '✅ Khớp chip 100%' : `⚠️ Lệch ${s.discrepancy > 0 ? '+' : ''}${fmt(s.discrepancy)} chip`;
+
+      if (isArchiveEditMode) {
+        document.getElementById('detailModalContent').innerHTML =
+          `<div id="archiveEditReconcileBanner" class="p-2.5 rounded-xl border text-xs font-semibold"></div>` +
+          s.players.map((p, idx) => `
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-white">${esc(p.name)}</div>
+                <div class="text-[11px] text-zinc-400">Buy-in: <span class="text-emerald-400">${fmt(p.buyinChips)}</span></div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-zinc-400">Out:</span>
+                <input type="number" inputmode="numeric" min="0" data-pidx="${idx}" value="${p.cashoutChips}" oninput="updateArchiveEditReconcile()" class="arch-edit-inp w-28 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-right text-sm font-bold text-amber-400" />
+              </div>
+            </div>
+          `).join('');
+        updateArchiveEditReconcile();
+      } else {
+        document.getElementById('detailModalContent').innerHTML =
+          `<div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 font-semibold ${s.discrepancy === 0 ? 'text-emerald-400' : 'text-rose-400'}">${diffTxt} • In ${fmt(s.totalBuyin)} / Out ${fmt(s.totalCashout)}</div>` +
+          s.players.map(p => `
+            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex justify-between items-center">
+                <div>
+                  <div class="font-bold text-white">${esc(p.name)} <span class="text-[10px] font-normal text-zinc-500">• ${p.endedAt || ''}</span></div>
+                  <div class="text-[11px] text-zinc-400">In ${fmt(p.buyinChips)} (${p.buyinCount}x) • Out ${fmt(p.cashoutChips)}</div>
+                </div>
+                <strong class="text-sm ${p.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${p.netProfit >= 0 ? '+' : ''}${fmt(p.netProfit)}</strong>
+              </div>
+              ${p.hudStats ? `
+                <div class="pt-1.5 border-t border-zinc-800/80 flex flex-wrap gap-2 text-[10px] text-zinc-400">
+                  <span>VPIP: <strong class="text-sky-400">${p.hudStats.vpipPct}</strong></span>
+                  <span>PFR: <strong class="text-emerald-400">${p.hudStats.pfrPct}</strong></span>
+                  <span>3-Bet: <strong class="text-purple-400">${p.hudStats.threeBetPct}</strong></span>
+                  <span>AF: <strong class="text-amber-400">${p.hudStats.afVal}</strong></span>
+                  <span>C-Bet: <strong class="text-rose-400">${p.hudStats.cbetPct}</strong></span>
+                  <span>WTSD: <strong class="text-zinc-200">${p.hudStats.wtsdPct}</strong></span>
+                </div>
+              ` : ''}
+            </div>
+          `).join('');
       }
+
+      document.getElementById('detailSyncBtn').onclick = () => pushToGithub(s.sessionId, false);
+      document.getElementById('detailCopyDataBtn').onclick = () => copyNormalizedSessionData(s);
+      document.getElementById('detailCopyBtn').onclick = () => {
+        const txt = [
+          `♠️ BÀN #${s.tableNumber} (${s.createdAt} → ${s.endedAt})`,
+          `In: ${fmt(s.totalBuyin)} | Out: ${fmt(s.totalCashout)} | ${diffTxt}`,
+          ...s.players.map(p => `- ${p.name}: ${p.netProfit >= 0 ? '+' : ''}${fmt(p.netProfit)} (${p.endedAt || ''})`)
+        ].join('\n');
+        copyTextToClipboard(txt, '📋 Đã copy tổng kết gửi nhóm!');
+      };
+    }
+
+    function updateArchiveEditReconcile() {
+      const s = state.archivedSessions.find(x => x.sessionId === viewingArchiveSessionId);
+      if (!s) return;
+      let newOut = 0;
+      document.querySelectorAll('.arch-edit-inp').forEach(inp => {
+        const v = parseInt(inp.value, 10);
+        if (!isNaN(v) && v >= 0) newOut += v;
+      });
+      const diff = newOut - s.totalBuyin;
+      const banner = document.getElementById('archiveEditReconcileBanner');
+      if (!banner) return;
+      banner.className = `p-2.5 rounded-xl border text-xs font-semibold ${diff === 0 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/40 bg-rose-500/15 text-rose-300'}`;
+      banner.textContent = `Tổng Buy-in: ${fmt(s.totalBuyin)} | Tổng Out mới: ${fmt(newOut)} → ${diff === 0 ? '✅ Khớp 100%' : `Lệch ${diff > 0 ? '+' : ''}${fmt(diff)}`}`;
     }
 
     function saveArchiveCashoutEdits() {
-      const s = state.archivedSessions.find(x => x.sessionId === currentEditingSessionId);
+      const s = state.archivedSessions.find(x => x.sessionId === viewingArchiveSessionId);
       if (!s) return;
-      const inputs = Array.from(document.querySelectorAll('.archive-cashout-inp'));
-      for (const inp of inputs) {
-        const val = parseInt(inp.value, 10);
-        if (isNaN(val) || val < 0) {
-          showToast('Số chip kết thúc phải là số >= 0!', 'warn');
-          return;
-        }
+      const inps = Array.from(document.querySelectorAll('.arch-edit-inp'));
+      if (inps.some(i => i.value === '' || isNaN(parseInt(i.value, 10)) || parseInt(i.value, 10) < 0)) {
+        return showToast('Vui lòng nhập số chip hợp lệ (>= 0)!', 'warn');
       }
-
-      inputs.forEach(inp => {
+      inps.forEach(inp => {
         const idx = parseInt(inp.dataset.pidx, 10);
         const val = parseInt(inp.value, 10);
         if (s.players[idx]) {
@@ -1778,104 +2398,19 @@
           s.players[idx].netProfit = val - s.players[idx].buyinChips;
         }
       });
-
-      s.totalCashout = s.players.reduce((sum, p) => sum + (p.cashoutChips || 0), 0);
+      s.totalCashout = s.players.reduce((sum, p) => sum + p.cashoutChips, 0);
       s.discrepancy = s.totalCashout - s.totalBuyin;
-      s.syncedToGithub = false; // Đánh dấu cần đồng bộ lại nếu muốn
-
+      s.syncedToGithub = false;
       saveState();
       render();
       isArchiveEditMode = false;
       renderSessionDetailModal();
-      showToast('Đã lưu điều chỉnh & cân bằng chip bàn!', 'success');
+      showToast('Đã cập nhật lại lượng chip & cân bằng bàn!', 'success');
     }
 
-    function renderSessionDetailModal() {
-      const s = state.archivedSessions.find(x => x.sessionId === currentEditingSessionId);
-      if (!s) return;
-
-      document.getElementById('detailModalTitle').textContent = `📦 Bàn #${s.tableNumber}`;
-      document.getElementById('detailModalSubtitle').textContent = `${s.createdAt} → ${s.endedAt}`;
-
-      const toggleBtn = document.getElementById('detailToggleEditBtn');
-      toggleBtn.textContent = isArchiveEditMode ? '✕ Đang sửa' : '✏️ Sửa chip';
-      document.getElementById('detailEditSaveBar').classList.toggle('hidden', !isArchiveEditMode);
-      document.getElementById('detailDefaultActionBar').classList.toggle('hidden', isArchiveEditMode);
-
-      const diffTxt = s.discrepancy === 0 ? '✅ Khớp chip 100%' : `⚠️ Lệch ${s.discrepancy > 0 ? '+' : ''}${fmt(s.discrepancy)} chip`;
-      let html = `<div id="detailReconcileBanner" class="p-2.5 rounded-xl border font-semibold ${s.discrepancy === 0 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'}">${diffTxt} • In ${fmt(s.totalBuyin)} / Out ${fmt(s.totalCashout)}</div>`;
-
-      if (isArchiveEditMode) {
-        html += `<p class="text-[11px] text-amber-300/90 px-1">Nhập lại chip kết thúc của từng người để cân bằng tổng Out = ${fmt(s.totalBuyin)}:</p>`;
-        html += s.players.map((p, idx) => `
-          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 flex justify-between items-center gap-2">
-            <div>
-              <div class="font-bold text-white">${esc(p.name)}</div>
-              <div class="text-[11px] text-zinc-400">Buy-in: <span class="text-emerald-400">${fmt(p.buyinChips)}</span> (${p.buyinCount}x)</div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] text-zinc-500">Out:</span>
-              <input type="number" inputmode="numeric" min="0" data-pidx="${idx}" value="${p.cashoutChips}" oninput="updateArchiveEditPreview()" class="archive-cashout-inp w-28 bg-zinc-900 border border-amber-500/50 rounded-lg px-2.5 py-1.5 text-right text-sm font-bold text-amber-400" />
-            </div>
-          </div>
-        `).join('');
-      } else {
-        html += s.players.map(p => {
-          const hud = p.hudStats;
-          const hudLine = hud && hud.handsPlayed > 0
-            ? `<div class="mt-1.5 pt-1.5 border-t border-zinc-800/70 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px] text-zinc-400">
-                <span>Ván: <strong class="text-zinc-200">${hud.handsPlayed}</strong></span>
-                <span>VPIP: <strong class="text-sky-400">${hud.vpipPct}%</strong></span>
-                <span>PFR: <strong class="text-emerald-400">${hud.pfrPct}%</strong></span>
-                <span>3B: <strong class="text-purple-400">${hud.threeBetPct}%</strong></span>
-                <span>AF: <strong class="text-amber-400">${hud.afValue}</strong></span>
-                <span>CB: <strong class="text-rose-400">${hud.cbetPct}%</strong></span>
-                <span>WTSD: <strong class="text-zinc-200">${hud.wtsdPct}%</strong></span>
-              </div>`
-            : '';
-          return `
-            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5">
-              <div class="flex justify-between items-center">
-                <div>
-                  <div class="font-bold text-white">${esc(p.name)} <span class="text-[10px] font-normal text-zinc-500">• ${p.endedAt || '--:--'}</span></div>
-                  <div class="text-[11px] text-zinc-400">In ${fmt(p.buyinChips)} (${p.buyinCount}x) • Out ${fmt(p.cashoutChips)}</div>
-                </div>
-                <strong class="text-sm ${p.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${p.netProfit >= 0 ? '+' : ''}${fmt(p.netProfit)}</strong>
-              </div>
-              ${hudLine}
-            </div>
-          `;
-        }).join('');
-      }
-
-      document.getElementById('detailModalContent').innerHTML = html;
-
-      // Gán sự kiện cho 3 nút hành động
-      document.getElementById('detailSyncBtn').onclick = () => pushToGithub(s.sessionId, false);
-
-      // Nút Copy Data: Xuất dữ liệu chuẩn hóa có cấu trúc để dán vào máy tính / Excel / Script thống kê dài hạn
-      document.getElementById('detailCopyDataBtn').onclick = () => {
-        const standardizedPayload = buildStandardizedSessionExport(s);
-        copyTextToClipboard(standardizedPayload, '📊 Đã copy Data chuẩn hóa toàn bàn!');
-      };
-
-      // Nút Copy gửi nhóm: Tóm tắt ngắn gọn gửi Zalo/Messenger
-      document.getElementById('detailCopyBtn').onclick = () => {
-        const txt = [
-          `♠️ BÀN #${s.tableNumber} (${s.createdAt} → ${s.endedAt})`,
-          `In: ${fmt(s.totalBuyin)} | Out: ${fmt(s.totalCashout)} | ${diffTxt}`,
-          ...s.players.map(p => `- ${p.name}: ${p.netProfit >= 0 ? '+' : ''}${fmt(p.netProfit)} (${p.endedAt || '--:--'})`)
-        ].join('\n');
-        copyTextToClipboard(txt, '📋 Đã copy kết quả gửi nhóm!');
-      };
-    }
-
-    /**
-     * Xây dựng gói dữ liệu chuẩn hóa (JSON sạch + cấu trúc phẳng) phục vụ thống kê toàn thời gian chơi trên máy tính
-     */
-    function buildStandardizedSessionExport(s) {
-      const normalized = {
-        schemaVersion: 'poker_manager_export_v2',
+    function copyNormalizedSessionData(s) {
+      const normalizedPayload = {
+        schema: 'poker_manager_export_v2',
         exportedAt: new Date().toISOString(),
         session: {
           sessionId: s.sessionId,
@@ -1886,38 +2421,99 @@
           totalCashout: s.totalCashout,
           discrepancy: s.discrepancy,
           totalBuyinCount: s.totalBuyinCount,
-          totalHandsPlayed: s.totalHandsPlayed || 0
+          totalHandsRecorded: s.totalHandsRecorded || (s.liveHands?.length || 0)
         },
-        playersSummary: s.players.map(p => ({
-          playerName: p.name,
+        players: s.players.map(p => ({
+          name: p.name,
+          seat: p.seat || null,
           buyinChips: p.buyinChips,
           buyinCount: p.buyinCount,
           cashoutChips: p.cashoutChips,
           netProfit: p.netProfit,
           endedAt: p.endedAt,
-          hud: p.hudStats ? {
-            handsPlayed: p.hudStats.handsPlayed,
-            vpipPct: p.hudStats.vpipPct,
-            pfrPct: p.hudStats.pfrPct,
-            threeBetPct: p.hudStats.threeBetPct,
-            af: p.hudStats.afValue,
-            cbetPct: p.hudStats.cbetPct,
-            wtsdPct: p.hudStats.wtsdPct
-          } : null
+          hud: p.hudStats || null
         })),
-        transactionsLog: (s.transactions || []).map(t => ({
-          id: t.id,
-          time: t.time,
-          type: t.type,
-          description: t.text,
-          amount: t.amount
-        })),
-        handsHistory: s.handsLog || []
+        careerHudSummary: state.careerHud,
+        transactions: s.transactions || [],
+        handsHistory: s.liveHands || []
       };
-      return JSON.stringify(normalized, null, 2);
+      copyTextToClipboard(JSON.stringify(normalizedPayload, null, 2), '📊 Đã copy toàn bộ Data & HUD chuẩn hóa!');
     }
 
-    // ==================== ĐỒNG BỘ GITHUB ====================
+    function copyTextToClipboard(text, successMessage) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMessage, 'success');
+      } catch (e) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMessage, 'success'));
+        }
+      }
+    }
+
+    // ==================== XUẤT / NHẬP FILE HUD JSON NGOẠI TUYẾN ====================
+    function exportAllHudDataFile() {
+      const payload = {
+        schema: 'poker_hud_career_backup_v1',
+        exportedAt: new Date().toISOString(),
+        roster: state.roster,
+        careerHud: state.careerHud,
+        archivedSessions: state.archivedSessions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `poker-hud-data-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('⬇️ Đã tải file dữ liệu HUD (.json) về máy!', 'success');
+    }
+
+    function importAllHudDataFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.archivedSessions)) {
+            return showToast('File JSON không đúng định dạng Poker HUD!', 'warn');
+          }
+          // Gộp thông minh theo sessionId để không trùng lặp
+          const existingIds = new Set(state.archivedSessions.map(x => x.sessionId));
+          let addedCount = 0;
+          parsed.archivedSessions.forEach(sess => {
+            if (sess.sessionId && !existingIds.has(sess.sessionId)) {
+              state.archivedSessions.push(sess);
+              addedCount++;
+            }
+          });
+          state.archivedSessions.sort((a, b) => (b.tableNumber || 0) - (a.tableNumber || 0));
+          state.roster = sortVi(Array.from(new Set([...state.roster, ...(parsed.roster || [])].map(normalizeName))));
+          rebuildCareerHudFromArchives();
+          saveState();
+          render();
+          closeModal('githubModal');
+          showToast(`⬆️ Đã nạp thêm ${addedCount} bàn & cập nhật kho HUD!`, 'success');
+        } catch (err) {
+          showToast('Lỗi đọc file JSON: ' + err.message, 'warn');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==================== CẤU HÌNH & ĐỒNG BỘ GITHUB ====================
     function openGithubModal() {
       const cfg = JSON.parse(localStorage.getItem(GH_KEY) || '{}');
       document.getElementById('ghOwnerInput').value = cfg.owner || '';
@@ -1928,19 +2524,11 @@
     }
 
     function saveGithubConfigOnly() {
-      const owner = document.getElementById('ghOwnerInput').value.trim();
-      const repo = document.getElementById('ghRepoInput').value.trim();
-      const token = document.getElementById('ghTokenInput').value.trim();
-      const msg = document.getElementById('ghStatusMsg');
-      msg.classList.remove('hidden');
-      if (!owner || !repo || !token) {
-        msg.className = 'text-xs p-2.5 rounded-lg bg-rose-500/15 text-rose-400';
-        msg.textContent = 'Điền đủ thông tin!';
-        return;
-      }
+      const owner = document.getElementById('ghOwnerInput').value.trim(), repo = document.getElementById('ghRepoInput').value.trim(), token = document.getElementById('ghTokenInput').value.trim();
+      const msg = document.getElementById('ghStatusMsg'); msg.classList.remove('hidden');
+      if (!owner || !repo || !token) { msg.className = 'text-xs p-2.5 rounded-lg bg-rose-500/15 text-rose-400'; msg.textContent = 'Điền đủ thông tin!'; return; }
       localStorage.setItem(GH_KEY, JSON.stringify({ owner, repo, token }));
-      msg.className = 'text-xs p-2.5 rounded-lg bg-emerald-500/15 text-emerald-400';
-      msg.textContent = 'Đã lưu cấu hình!';
+      msg.className = 'text-xs p-2.5 rounded-lg bg-emerald-500/15 text-emerald-400'; msg.textContent = 'Đã lưu cấu hình!';
     }
 
     const toB64 = s => btoa(unescape(encodeURIComponent(s)));
@@ -1949,95 +2537,71 @@
     async function pushToGithub(sid, silent) {
       const cfg = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
       const s = state.archivedSessions.find(x => x.sessionId === sid);
-      if (!cfg?.token || !s) {
-        if (!silent) {
-          closeModal('sessionDetailModal');
-          openGithubModal();
-        }
-        return;
-      }
+      if (!cfg?.token || !s) { if (!silent) { closeModal('sessionDetailModal'); openGithubModal(); } return; }
       const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${GH_FILE}`;
       const headers = { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
       try {
-        let list = [], sha = null;
+        let payload = { sessions: [], careerHud: {} }, sha = null;
         const g = await fetch(url, { headers });
         if (g.ok) {
           const d = await g.json();
           sha = d.sha;
-          try { list = JSON.parse(fromB64(d.content)); } catch (e) {}
+          try {
+            const parsed = JSON.parse(fromB64(d.content));
+            if (Array.isArray(parsed)) {
+              payload.sessions = parsed;
+            } else if (parsed && Array.isArray(parsed.sessions)) {
+              payload = parsed;
+            }
+          } catch (e) {}
         }
         const rec = { ...s, syncedToGithub: true };
-        const idx = list.findIndex(x => x.sessionId === sid);
-        idx !== -1 ? (list[idx] = rec) : list.unshift(rec);
-        const putBody = { message: `Đóng gói Bàn #${s.tableNumber}`, content: toB64(JSON.stringify(list, null, 2)), ...(sha ? { sha } : {}) };
+        const idx = payload.sessions.findIndex(x => x.sessionId === sid);
+        idx !== -1 ? (payload.sessions[idx] = rec) : payload.sessions.unshift(rec);
+        payload.careerHud = state.careerHud;
+        payload.updatedAt = new Date().toISOString();
+
+        const putBody = { message: `Đóng gói Bàn #${s.tableNumber} & HUD`, content: toB64(JSON.stringify(payload, null, 2)), ...(sha ? { sha } : {}) };
         const p = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(putBody) });
         if (!p.ok) throw new Error('PUT lỗi');
         s.syncedToGithub = true;
         saveState();
         render();
-        if (!silent) showToast('✅ Đã đồng bộ GitHub!', 'success');
+        if (!silent) showToast('✅ Đã đồng bộ lên GitHub!', 'success');
       } catch (e) {
-        if (!silent) showToast('❌ Lỗi GitHub: ' + e.message, 'error');
+        if (!silent) showToast('❌ Lỗi GitHub: ' + e.message, 'warn');
       }
     }
 
-    // ==================== RENDER GIAO DIỆN TOÀN BỘ ====================
+    // ==================== RENDER TỔNG TOÀN BỘ ỨNG DỤNG ====================
     function render() {
       document.getElementById('archiveCountBadge').textContent = state.archivedSessions.length;
-      const tbl = state.currentTable;
-      const hasPlayers = !!tbl?.players.length;
-
+      const tbl = state.currentTable, hasPlayers = !!tbl?.players.length;
       document.getElementById('activeSessionSummary').classList.toggle('hidden', !hasPlayers);
       document.getElementById('emptyState').classList.toggle('hidden', hasPlayers);
       document.getElementById('endTableBtn').classList.toggle('hidden', !hasPlayers);
-      document.getElementById('liveHandBadge').classList.toggle('hidden', !hasPlayers);
 
       if (!hasPlayers) {
         document.getElementById('headerSubtitle').textContent = `Sẵn sàng tạo bàn • Đã lưu ${state.archivedSessions.length} bàn`;
         document.getElementById('playersList').innerHTML = '';
         document.getElementById('historySection').classList.add('hidden');
-        document.getElementById('liveEmptyState').classList.remove('hidden');
-        document.getElementById('liveActiveContainer').classList.add('hidden');
       } else {
-        ensureTableHudStructure(tbl);
-        const actCount = tbl.players.filter(p => p.cashoutChips === null).length;
-        document.getElementById('headerSubtitle').textContent = `Bàn #${tbl.tableNumber} • ${tbl.players.length}/${MAX_PLAYERS} (${actCount} đang chơi)`;
-        document.getElementById('liveHandBadge').textContent = `#${tbl.live.handNumber}`;
-
-        // Render Tab 1: Chip & Quỹ
+        const act = tbl.players.filter(p => p.cashoutChips === null).length;
+        document.getElementById('headerSubtitle').textContent = `Bàn #${tbl.tableNumber} • ${tbl.players.length}/${MAX_PLAYERS} (${act} đang chơi)`;
         document.getElementById('tableCreatedAtText').textContent = tbl.createdAt;
         document.getElementById('totalChipsDisplay').textContent = fmt(tbl.players.reduce((s, p) => s + p.totalChips, 0));
         document.getElementById('totalCashoutDisplay').textContent = fmt(tbl.players.reduce((s, p) => s + (p.cashoutChips || 0), 0));
         document.getElementById('totalBuyinsDisplay').textContent = fmt(tbl.players.reduce((s, p) => s + p.buyinCount, 0));
 
-        const { posByPlayerId } = getActiveTablePositions(tbl);
-
         document.getElementById('playersList').innerHTML = tbl.players.map((p, i) => {
-          const out = p.cashoutChips !== null;
-          const net = out ? p.cashoutChips - p.totalChips : 0;
-          const badges = (posByPlayerId[p.id] || []).map(pos => {
-            const c = pos === 'D' ? 'bg-amber-400 text-zinc-950' : pos === 'SB' ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40' : 'bg-rose-500/25 text-rose-300 border border-rose-500/40';
-            return `<span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded ${c}">${pos}</span>`;
-          }).join(' ');
-
+          const out = p.cashoutChips !== null, net = out ? p.cashoutChips - p.totalChips : 0;
           return `<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5">
             <div class="flex justify-between items-start gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-7 h-7 rounded-full bg-zinc-800 text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
-                <div class="truncate">
-                  <div class="font-bold text-sm text-white truncate flex items-center gap-1.5">
-                    <span>${esc(p.name)}</span>
-                    ${badges}
-                    ${out ? `<span class="text-[10px] font-normal px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">Nghỉ ${p.endedAt}</span>` : ''}
-                  </div>
-                  <div class="text-[11px] text-zinc-400">Buy-in: <strong class="text-emerald-400">${fmt(p.totalChips)}</strong> (${p.buyinCount}x)</div>
-                </div>
+                <div class="truncate"><div class="font-bold text-sm text-white truncate">${esc(p.name)} ${out ? `<span class="text-[10px] font-normal px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">Nghỉ ${p.endedAt}</span>` : ''}</div><div class="text-[11px] text-zinc-400">Buy-in: <strong class="text-emerald-400">${fmt(p.totalChips)}</strong> (${p.buyinCount}x)</div></div>
               </div>
-              <div class="text-right shrink-0">
-                ${out
-                  ? `<div class="text-xs font-bold text-amber-400">Out: ${fmt(p.cashoutChips)}</div><div class="text-[11px] font-bold ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${net >= 0 ? '+' : ''}${fmt(net)}</div>`
-                  : `<div class="text-base font-extrabold text-emerald-400">${fmt(p.totalChips)}</div><div class="text-[10px] text-zinc-500">Đang chơi</div>`}
-              </div>
+              <div class="text-right shrink-0">${out ? `<div class="text-xs font-bold text-amber-400">Out: ${fmt(p.cashoutChips)}</div><div class="text-[11px] font-bold ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${net >= 0 ? '+' : ''}${fmt(net)}</div>` : `<div class="text-base font-extrabold text-emerald-400">${fmt(p.totalChips)}</div><div class="text-[10px] text-zinc-500">Đang chơi</div>`}</div>
             </div>
             <div class="mt-3 pt-2.5 border-t border-zinc-800/80 grid grid-cols-3 gap-2">
               <button onclick="openBuyinModal('${p.id}')" ${out ? 'disabled' : ''} class="py-2 rounded-lg text-xs font-bold ${out ? 'bg-zinc-800/40 text-zinc-600' : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 active:scale-95'}">+ Buy-in</button>
@@ -2049,242 +2613,38 @@
 
         document.getElementById('historySection').classList.toggle('hidden', !tbl.history.length);
         document.getElementById('historyList').innerHTML = tbl.history.slice(0, 15).map(h => `<div class="px-3.5 py-2 flex justify-between gap-2"><span class="truncate text-zinc-200">${esc(h.text)} <span class="text-zinc-500">• ${h.time}</span></span>${h.amount > 0 ? `<span class="font-semibold shrink-0 ${h.type === 'cashout' ? 'text-amber-400' : 'text-emerald-400'}">${h.type === 'cashout' ? '' : '+'}${fmt(h.amount)}</span>` : ''}</div>`).join('');
-
-        // Render Tab 2: Bàn Live & Poker HUD
-        renderLiveHudTab(tbl);
       }
 
-      // Render Tab 3: Lịch sử bàn (Archive)
-      document.getElementById('archiveEmptyState').classList.toggle('hidden', !!state.archivedSessions.length);
-      document.getElementById('archivedSessionsList').innerHTML = state.archivedSessions.map(s => `
-        <div onclick="openSessionDetail('${s.sessionId}')" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 active:scale-[0.99] cursor-pointer">
-          <div class="flex justify-between items-center">
-            <div class="font-bold text-sm text-white flex items-center gap-2">
-              <span>📦 Bàn #${s.tableNumber}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full ${s.discrepancy === 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${s.discrepancy === 0 ? 'Khớp chip' : 'Lệch ' + (s.discrepancy > 0 ? '+' : '') + fmt(s.discrepancy)}</span>
-            </div>
-            <span class="text-[10px] ${s.syncedToGithub ? 'text-sky-400' : 'text-zinc-500'}">${s.syncedToGithub ? '☁️ Đã lưu' : 'Chưa lưu GH'}</span>
-          </div>
-          <div class="text-[11px] text-zinc-400 mt-1">${s.createdAt} → ${s.endedAt}</div>
-          <div class="mt-2 pt-2 border-t border-zinc-800/80 flex justify-between text-xs">
-            <span class="text-zinc-400">${s.players.length} người • ${s.totalBuyinCount} lượt ${s.totalHandsPlayed ? `• ${s.totalHandsPlayed} ván HUD` : ''}</span>
-            <span class="font-bold text-emerald-400">Pot: ${fmt(s.totalBuyin)}</span>
-          </div>
-        </div>
-      `).join('');
-    }
+      // Render Tab 2: Bàn Live & HUD
+      renderLiveHudTab();
 
-    function renderLiveHudTab(tbl) {
-      document.getElementById('liveEmptyState').classList.add('hidden');
-      document.getElementById('liveActiveContainer').classList.remove('hidden');
+      // Render Tab 3: Lịch sử các ván bài
+      renderHandsHistoryTab();
 
-      const handState = analyzeHandState(tbl);
-      const { activePlayers, posByPlayerId, orderedPlayers, foldedIds, allinIds, betLevel, nextActor } = handState;
-      const hand = getCurrentHand(tbl);
-      const street = tbl.live.currentStreet || 'preflop';
-      const hudStats = calculateTableHudStats(tbl);
-
-      // Cập nhật tiêu đề ván & vị trí D / SB / BB
-      document.getElementById('liveHandTitle').textContent = `Ván #${tbl.live.handNumber}`;
-      document.getElementById('liveActiveCountBadge').textContent = `${activePlayers.length} đang ngồi`;
-
-      const dPlayer = activePlayers.find(p => (posByPlayerId[p.id] || []).includes('D'));
-      const sbPlayer = activePlayers.find(p => (posByPlayerId[p.id] || []).includes('SB'));
-      const bbPlayer = activePlayers.find(p => (posByPlayerId[p.id] || []).includes('BB'));
-      document.getElementById('livePositionsSummary').innerHTML =
-        `<span class="text-amber-400 font-bold">D:</span> ${esc(dPlayer?.name || '--')} • ` +
-        `<span class="text-sky-400 font-bold">SB:</span> ${esc(sbPlayer?.name || '--')} • ` +
-        `<span class="text-rose-400 font-bold">BB:</span> ${esc(bbPlayer?.name || '--')}`;
-
-      // Banner hiển thị người đang đến lượt hành động & Mức Bet/Raise hiện tại
-      const actorEl = document.getElementById('liveCurrentActorName');
-      const levelBadge = document.getElementById('liveBetLevelBadge');
-      if (hand.handEnded) {
-        actorEl.innerHTML = `<span class="text-amber-400">${esc(hand.winReason || 'Ván đã kết thúc')}</span>`;
-        levelBadge.textContent = 'Bấm Ván mới ↻';
-      } else if (street === 'showdown') {
-        actorEl.innerHTML = `<span class="text-emerald-400">Ghi nhận người lật bài (Showdown)</span>`;
-        levelBadge.textContent = 'Showdown';
-      } else if (nextActor) {
-        const nextPos = (posByPlayerId[nextActor.id] || []).join('/');
-        actorEl.innerHTML = `<span class="text-emerald-400">${esc(nextActor.name)}</span> ${nextPos ? `<span class="text-[10px] text-amber-400">(${nextPos})</span>` : ''}`;
-        levelBadge.textContent = BET_LEVEL_NAMES[betLevel] || 'Mức 5 (6-Bet Max)';
-      } else {
-        actorEl.textContent = 'Đã khớp lệnh vòng này';
-        levelBadge.textContent = BET_LEVEL_NAMES[betLevel] || '';
-      }
-
-      // Highlight nút Street đang chọn
-      document.querySelectorAll('.street-btn').forEach(btn => {
-        const isSel = btn.dataset.street === street;
-        btn.className = `street-btn py-1.5 text-[11px] rounded-lg transition ${isSel ? 'font-extrabold bg-emerald-500 text-zinc-950 shadow' : 'font-semibold text-zinc-400 hover:text-zinc-200'}`;
-      });
-
-      // Trạng thái nút Undo
-      const actions = hand?.actions || [];
-      document.getElementById('undoActionBtn').disabled = actions.length === 0;
-
-      // Render thẻ người chơi theo đúng thứ tự ngồi (orderedPlayers) & Bộ nút leo thang thông minh
-      document.getElementById('livePlayersActionList').innerHTML = orderedPlayers.map(p => {
-        const isFolded = foldedIds.has(p.id);
-        const isAllin = allinIds.has(p.id);
-        const isTurn = !hand.handEnded && nextActor && nextActor.id === p.id;
-        const positions = posByPlayerId[p.id] || [];
-        const st = hudStats[p.id] || getEmptyHudStats();
-        const playerHandActions = actions.filter(a => a.playerId === p.id);
-        const lastAction = playerHandActions[playerHandActions.length - 1];
-
-        const posBadges = positions.map(pos => {
-          const style = pos === 'D'
-            ? 'bg-amber-400 text-zinc-950 font-black'
-            : pos === 'SB'
-              ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold'
-              : 'bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold';
-          return `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${style}">${pos}</span>`;
-        }).join(' ');
-
-        // Xác định bộ nút bấm linh hoạt theo mức Bet/Raise (betLevel)
-        let actionButtonsHtml = '';
-        if (isFolded) {
-          actionButtonsHtml = `<div class="mt-2 text-[11px] text-zinc-500 italic">Đã Fold khỏi ván này</div>`;
-        } else if (isAllin && street !== 'showdown') {
-          actionButtonsHtml = `<div class="mt-2 text-[11px] font-bold text-rose-400">🔥 Đã All-in (Chờ Showdown)</div>`;
-        } else if (street === 'showdown') {
-          actionButtonsHtml = `
-            <div class="grid grid-cols-2 gap-2 mt-2.5">
-              <button type="button" onclick="recordPlayerAction('${p.id}','showdown')" class="py-2 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 active:scale-95">👁️ Lật bài (Showdown)</button>
-              <button type="button" onclick="recordPlayerAction('${p.id}','fold')" class="py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-400 active:scale-95">Muck / Fold</button>
-            </div>
-          `;
-        } else if (betLevel === 0) {
-          // Chưa có ai Bet/Raise trong vòng hiện tại
-          if (street === 'preflop') {
-            const isBB = positions.includes('BB');
-            actionButtonsHtml = `
-              <div class="grid grid-cols-4 gap-1.5 mt-2.5">
-                <button type="button" onclick="recordPlayerAction('${p.id}','fold')" class="py-2 rounded-xl text-xs font-bold bg-zinc-800/90 text-zinc-400 active:scale-95">Fold</button>
-                <button type="button" onclick="recordPlayerAction('${p.id}','${isBB ? 'check' : 'call'}')" class="py-2 rounded-xl text-xs font-bold bg-sky-500/15 border border-sky-500/30 text-sky-300 active:scale-95">${isBB ? 'Check' : 'Call'}</button>
-                <button type="button" onclick="recordPlayerAction('${p.id}','raise')" class="py-2 rounded-xl text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 active:scale-95">Raise</button>
-                <button type="button" onclick="recordPlayerAction('${p.id}','allin')" class="py-2 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300 active:scale-95">All-in</button>
-              </div>
-            `;
-          } else {
-            // Postflop (Flop/Turn/River) chưa ai Bet
-            actionButtonsHtml = `
-              <div class="grid grid-cols-3 gap-1.5 mt-2.5">
-                <button type="button" onclick="recordPlayerAction('${p.id}','check')" class="py-2 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-200 active:scale-95">Check</button>
-                <button type="button" onclick="recordPlayerAction('${p.id}','bet')" class="py-2 rounded-xl text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 active:scale-95">Bet</button>
-                <button type="button" onclick="recordPlayerAction('${p.id}','allin')" class="py-2 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300 active:scale-95">All-in</button>
-              </div>
-            `;
-          }
-        } else {
-          // Đã có người Bet/Raise: tự động leo thang nút từ 3-Bet -> 4-Bet -> 5-Bet -> 6-Bet
-          const nextRaiseByLevel = {
-            1: { code: '3bet', label: '3-Bet' },
-            2: { code: '4bet', label: '4-Bet' },
-            3: { code: '5bet', label: '5-Bet' },
-            4: { code: '6bet', label: '6-Bet' }
-          };
-          const nextRaise = nextRaiseByLevel[betLevel] || null;
-
-          if (nextRaise) {
-            actionButtonsHtml = `
-              <div class="grid grid-cols-4 gap-1.5 mt-2.5">
-                <button type="button" onclick="recordPlayerAction('${p.id}','fold')" class="py-2 rounded-xl text-xs font-bold bg-zinc-800/90 text-zinc-400 active:scale-95">Fold</button>
-                <button type="button" onclick="recordPlayerAction('${p.id}','call')" class="py-2 rounded-xl text-xs font-bold bg-sky-500/15 border border-sky-500/30 text-sky-300 active:scale-95">Call</button>
-                <button type="button" onclick="recordPlayerAction('${p.id}','${nextRaise.code}')" class="py-2 rounded-xl text-xs font-bold bg-purple-500/20 border border-purple-500/40 text-purple-300 active:scale-95">${nextRaise.label}</button>
-                <button type="button" onclick="recordPlayerAction('${p.id}','allin')" class="py-2 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300 active:scale-95">All-in</button>
-              </div>
-            `;
-          } else {
-            // Đã chạm mức 6-Bet tối đa -> chỉ còn Fold, Call, All-in
-            actionButtonsHtml = `
-              <div class="grid grid-cols-3 gap-1.5 mt-2.5">
-                <button type="button" onclick="recordPlayerAction('${p.id}','fold')" class="py-2 rounded-xl text-xs font-bold bg-zinc-800/90 text-zinc-400 active:scale-95">Fold</button>
-                <button type="button" onclick="recordPlayerAction('${p.id}','call')" class="py-2 rounded-xl text-xs font-bold bg-sky-500/15 border border-sky-500/30 text-sky-300 active:scale-95">Call</button>
-                <button type="button" onclick="recordPlayerAction('${p.id}','allin')" class="py-2 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300 active:scale-95">All-in</button>
-              </div>
-            `;
-          }
-        }
-
-        const cardBorder = isFolded
-          ? 'border-zinc-800/40 opacity-50'
-          : isTurn
-            ? 'border-emerald-500 ring-1 ring-emerald-500/40 bg-zinc-900'
-            : 'border-zinc-800 bg-zinc-900/90';
-
-        return `
-          <div class="border ${cardBorder} rounded-2xl p-3 transition">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-zinc-400 font-bold shrink-0">G${p.seat || ''}</span>
-                ${posBadges}
-                <span class="font-bold text-sm text-white truncate">${esc(p.name)}</span>
-                ${isTurn ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500 text-zinc-950 font-black shrink-0">LƯỢT</span>` : ''}
-                ${lastAction && !isTurn ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-emerald-300 font-semibold shrink-0">${STREET_LABELS[lastAction.street]}: ${ACTION_LABELS[lastAction.type]}</span>` : ''}
-              </div>
-              <div class="flex items-center gap-2 text-[10px] text-zinc-400 shrink-0">
-                <span>VPIP <strong class="text-sky-400">${st.vpipPct}%</strong></span>
-                <span>PFR <strong class="text-emerald-400">${st.pfrPct}%</strong></span>
-                <span>AF <strong class="text-amber-400">${st.afValue}</strong></span>
-              </div>
-            </div>
-            ${actionButtonsHtml}
-          </div>
-        `;
-      }).join('');
-
-      // Render Nhật ký Action ván hiện tại (Bấm để Sửa / Xóa)
-      document.getElementById('currentHandActionCount').textContent = `${actions.length} lệnh`;
-      if (!actions.length) {
-        document.getElementById('currentHandActionsLog').innerHTML =
-          `<p class="text-zinc-500 text-[11px] py-3 text-center">Chưa có hành động nào trong Ván #${tbl.live.handNumber}.</p>`;
-      } else {
-        document.getElementById('currentHandActionsLog').innerHTML = [...actions].reverse().map(a => {
-          const badgeColor = a.type === 'fold'
-            ? 'text-zinc-400'
-            : AGGRESSIVE_ACTIONS.includes(a.type)
-              ? 'text-emerald-400 font-bold'
-              : 'text-sky-400 font-semibold';
-          return `
-            <button type="button" onclick="openEditActionModal('${a.id}')" class="w-full py-2 px-1.5 flex items-center justify-between text-left hover:bg-zinc-800/50 active:bg-zinc-800 rounded-lg transition">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-semibold shrink-0">${STREET_LABELS[a.street]}</span>
-                <span class="font-semibold text-zinc-100 truncate">${esc(a.playerName)}</span>
-                ${a.position ? `<span class="text-[10px] text-amber-400 font-bold">(${a.position})</span>` : ''}
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs ${badgeColor}">${ACTION_LABELS[a.type] || a.type}</span>
-                <span class="text-[10px] text-zinc-500">✏️</span>
-              </div>
-            </button>
-          `;
-        }).join('');
-      }
-
-      // Render Bảng tổng hợp 6 chỉ số HUD
-      const validHandsCount = tbl.live.hands.filter(h => h.actions && h.actions.length > 0).length;
-      document.getElementById('hudTotalHandsLabel').textContent = `${validHandsCount} ván đã ghi`;
-      document.getElementById('hudSummaryTableBody').innerHTML = tbl.players.map(p => {
-        const st = hudStats[p.id] || getEmptyHudStats();
-        return `
-          <tr class="${p.cashoutChips !== null ? 'opacity-50' : ''}">
-            <td class="py-2 pr-2 font-semibold text-zinc-100 truncate max-w-[95px]">${esc(p.name)}</td>
-            <td class="py-2 px-1.5 text-center text-zinc-400">${st.handsPlayed}</td>
-            <td class="py-2 px-1.5 text-center font-bold text-sky-400">${st.vpipPct}%</td>
-            <td class="py-2 px-1.5 text-center font-bold text-emerald-400">${st.pfrPct}%</td>
-            <td class="py-2 px-1.5 text-center font-bold text-purple-400">${st.threeBetPct}%</td>
-            <td class="py-2 px-1.5 text-center font-bold text-amber-400">${st.afValue}</td>
-            <td class="py-2 px-1.5 text-center font-bold text-rose-400">${st.cbetPct}%</td>
-            <td class="py-2 pl-1.5 text-center font-bold text-zinc-200">${st.wtsdPct}%</td>
+      // Render Tab 4: Kho HUD tích lũy nhiều bàn & Lịch sử bàn
+      const careerEntries = sortVi(Object.keys(state.careerHud)).map(k => state.careerHud[k]);
+      document.getElementById('careerHudCard').classList.toggle('hidden', careerEntries.length === 0);
+      if (careerEntries.length > 0) {
+        document.getElementById('careerHudSubtitle').textContent = `Tổng hợp từ ${state.archivedSessions.length} bàn đã đóng gói • Dùng cho các bàn sau`;
+        document.getElementById('careerHudTableBody').innerHTML = careerEntries.map(st => `
+          <tr>
+            <td class="py-1.5 pr-2 font-semibold text-zinc-200 truncate max-w-[84px]">${esc(st.name)}</td>
+            <td class="py-1.5 px-1 text-center text-zinc-400">${st.sessionsCount}</td>
+            <td class="py-1.5 px-1 text-center text-zinc-400">${st.handsPlayed}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-sky-400">${st.vpipPct}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-emerald-400">${st.pfrPct}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-purple-400">${st.threeBetPct}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-amber-400">${st.afVal}</td>
+            <td class="py-1.5 px-1 text-center font-bold text-rose-400">${st.cbetPct}</td>
+            <td class="py-1.5 pl-1 text-center font-bold text-zinc-200">${st.wtsdPct}</td>
           </tr>
-        `;
-      }).join('');
+        `).join('');
+      }
+
+      document.getElementById('archiveEmptyState').classList.toggle('hidden', !!state.archivedSessions.length);
+      document.getElementById('archivedSessionsList').innerHTML = state.archivedSessions.map(s => `<div onclick="openSessionDetail('${s.sessionId}')" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 active:scale-[0.99] cursor-pointer"><div class="flex justify-between items-center"><div class="font-bold text-sm text-white flex items-center gap-2"><span>📦 Bàn #${s.tableNumber}</span><span class="text-[10px] px-2 py-0.5 rounded-full ${s.discrepancy === 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${s.discrepancy === 0 ? 'Khớp chip' : 'Lệch ' + (s.discrepancy > 0 ? '+' : '') + fmt(s.discrepancy)}</span></div><span class="text-[10px] ${s.syncedToGithub ? 'text-sky-400' : 'text-zinc-500'}">${s.syncedToGithub ? '☁️ Đã lưu' : 'Chưa lưu GH'}</span></div><div class="text-[11px] text-zinc-400 mt-1">${s.createdAt} → ${s.endedAt}</div><div class="mt-2 pt-2 border-t border-zinc-800/80 flex justify-between text-xs"><span class="text-zinc-400">${s.players.length} người • ${s.totalBuyinCount} lượt • ${s.totalHandsRecorded || 0} ván HUD</span><span class="font-bold text-emerald-400">Pot: ${fmt(s.totalBuyin)}</span></div></div>`).join('');
     }
 
-    // Khởi tạo ứng dụng
     renderShortcuts('batchShortcuts', 'batchBuyinInput');
     renderShortcuts('buyinShortcuts', 'chipAmountInput');
     loadState();
