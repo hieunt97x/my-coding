@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Poker Buy-in" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Poker Buy-in Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 90px);
+    }
+    /* Ẩn mũi tên tăng giảm mặc định của input number */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen select-none">
+
+  <!-- Header & Tổng quan bàn chơi -->
+  <header class="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+          <span>♠️</span> Poker Buy-in
+        </h1>
+        <p class="text-xs text-zinc-400" id="tableStatusText">Bàn chơi: 0/10 người</p>
+      </div>
+      <button onclick="resetTable()" class="text-xs font-medium text-rose-400 bg-rose-500/10 border border-rose-500/20 px-3 py-1.5 rounded-lg active:scale-95 transition">
+        Ván mới
+      </button>
+    </div>
+
+    <!-- Thẻ tổng hợp Pot -->
+    <div class="max-w-md mx-auto mt-3 grid grid-cols-2 gap-2.5">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+        <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-medium">Tổng Chip Buy-in</div>
+        <div class="text-2xl font-extrabold text-emerald-400 mt-0.5" id="totalChipsDisplay">0</div>
+      </div>
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3">
+        <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-medium">Tổng lượt Buy-in</div>
+        <div class="text-2xl font-extrabold text-zinc-100 mt-0.5" id="totalBuyinsDisplay">0</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Danh sách người chơi trên bàn -->
+  <main class="max-w-md mx-auto px-4 pt-4">
+    <div id="emptyState" class="text-center py-14 px-4 border border-dashed border-zinc-800 rounded-2xl">
+      <div class="text-3xl mb-2">🃏</div>
+      <p class="text-sm font-medium text-zinc-300">Chưa có người chơi nào trên bàn</p>
+      <p class="text-xs text-zinc-500 mt-1">Bấm nút "+ Buy-in" bên dưới để thêm người chơi đầu tiên (tối đa 10 người).</p>
+    </div>
+
+    <div id="playersList" class="space-y-2.5"></div>
+
+    <!-- Lịch sử Buy-in gần nhất -->
+    <div id="historySection" class="mt-6 hidden">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Lịch sử giao dịch gần nhất</h2>
+      <div id="historyList" class="bg-zinc-900/70 border border-zinc-800/80 rounded-xl divide-y divide-zinc-800/80 text-xs"></div>
+    </div>
+  </main>
+
+  <!-- Nút hành động cố định dưới đáy màn hình -->
+  <div class="fixed bottom-0 inset-x-0 z-20 bg-gradient-to-t from-zinc-950 via-zinc-950 to-transparent pt-4 pb-6 px-4" style="padding-bottom: calc(env(safe-area-inset-bottom) + 16px);">
+    <div class="max-w-md mx-auto">
+      <button onclick="openBuyinModal()" class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition text-zinc-950 font-bold text-base py-3.5 rounded-xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+        <span class="text-xl leading-none">+</span> Ghi nhận Buy-in
+      </button>
+    </div>
+  </div>
+
+  <!-- Hộp thoại (Modal) Buy-in -->
+  <div id="buyinModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm transition-opacity">
+    <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-slide-up" style="padding-bottom: calc(env(safe-area-inset-bottom) + 20px);">
+      
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Ghi nhận Buy-in</h3>
+        <button onclick="closeBuyinModal()" class="text-zinc-400 hover:text-white p-1 text-lg leading-none">✕</button>
+      </div>
+
+      <form id="buyinForm" onsubmit="handleBuyinSubmit(event)" class="space-y-4">
+        <!-- Dòng chọn người chơi -->
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Chọn người chơi Buy-in</label>
+          <select id="playerSelect" onchange="handlePlayerSelectChange()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <!-- Options được render bằng JS -->
+          </select>
+          <p id="maxPlayerNotice" class="hidden text-[11px] text-amber-400 mt-1.5">
+            ⚠️ Bàn đã đạt tối đa 10/10 người chơi. Chỉ có thể chọn người chơi hiện có.
+          </p>
+        </div>
+
+        <!-- Ô nhập tên khi chọn "Thêm người chơi mới" -->
+        <div id="newPlayerNameGroup" class="hidden">
+          <label class="block text-xs font-medium text-emerald-400 mb-1.5">Tên người chơi mới *</label>
+          <input type="text" id="newPlayerNameInput" placeholder="Ví dụ: Minh, Tuấn, Huy..." autocomplete="off"
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <!-- Ô nhập số chip -->
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Số chip Buy-in *</label>
+          <input type="number" id="chipAmountInput" inputmode="numeric" placeholder="Nhập số chip..." 
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-3 text-lg font-bold text-emerald-400 placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
+          
+          <!-- Nút chọn nhanh mệnh giá chip -->
+          <div class="grid grid-cols-4 gap-2 mt-2">
+            <button type="button" onclick="setChipAmount(100)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2 rounded-lg transition">+100</button>
+            <button type="button" onclick="setChipAmount(200)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2 rounded-lg transition">+200</button>
+            <button type="button" onclick="setChipAmount(500)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2 rounded-lg transition">+500</button>
+            <button type="button" onclick="setChipAmount(1000)" class="bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold py-2 rounded-lg transition">+1000</button>
+          </div>
+        </div>
+
+        <!-- Nút xác nhận -->
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="closeBuyinModal()" class="w-1/3 bg-zinc-800 text-zinc-300 font-semibold text-sm py-3 rounded-xl active:scale-95 transition">
+            Hủy
+          </button>
+          <button type="submit" class="w-2/3 bg-emerald-500 text-zinc-950 font-bold text-sm py-3 rounded-xl active:scale-95 transition shadow-lg shadow-emerald-500/20">
+            Xác nhận Buy-in
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const MAX_PLAYERS = 10;
+    const STORAGE_KEY = 'poker_buyin_tracker_v1';
+
+    // Cấu trúc dữ liệu state
+    let state = {
+      players: [], // { id, name, totalChips, buyinCount }
+      history: []  // { id, playerName, amount, time }
+    };
+
+    // Khởi tạo dữ liệu từ localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = JSON.parse(saved);
+        }
+      } catch (e) {
+        console.error('Lỗi đọc dữ liệu:', e);
+      }
+      render();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatNumber(num) {
+      return Number(num).toLocaleString('en-US');
+    }
+
+    // Mở hộp thoại Buy-in (có thể truyền sẵn playerId nếu bấm trực tiếp từ thẻ người chơi)
+    function openBuyinModal(preselectedPlayerId = null) {
+      const modal = document.getElementById('buyinModal');
+      const select = document.getElementById('playerSelect');
+      const newNameGroup = document.getElementById('newPlayerNameGroup');
+      const newNameInput = document.getElementById('newPlayerNameInput');
+      const chipInput = document.getElementById('chipAmountInput');
+      const maxNotice = document.getElementById('maxPlayerNotice');
+
+      // Reset trạng thái form
+      select.innerHTML = '';
+      newNameInput.value = '';
+      chipInput.value = '';
+      resetInputErrors();
+
+      // Đổ danh sách người chơi hiện có vào select
+      state.players.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.name} (Đang có: ${formatNumber(p.totalChips)})`;
+        select.appendChild(opt);
+      });
+
+      // Kiểm tra giới hạn 10 người chơi
+      const canAddNew = state.players.length < MAX_PLAYERS;
+      if (canAddNew) {
+        const newOpt = document.createElement('option');
+        newOpt.value = '__NEW__';
+        newOpt.textContent = '➕ Thêm người chơi mới...';
+        select.appendChild(newOpt);
+        maxNotice.classList.add('hidden');
+      } else {
+        maxNotice.classList.remove('hidden');
+      }
+
+      // Xác định giá trị mặc định được chọn
+      if (preselectedPlayerId && state.players.some(p => p.id === preselectedPlayerId)) {
+        select.value = preselectedPlayerId;
+      } else if (state.players.length === 0) {
+        select.value = '__NEW__';
+      } else {
+        select.value = state.players[0].id;
+      }
+
+      handlePlayerSelectChange();
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      // Tự động focus vào ô nhập phù hợp
+      setTimeout(() => {
+        if (select.value === '__NEW__') {
+          newNameInput.focus();
+        } else {
+          chipInput.focus();
+        }
+      }, 100);
+    }
+
+    function closeBuyinModal() {
+      const modal = document.getElementById('buyinModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handlePlayerSelectChange() {
+      const select = document.getElementById('playerSelect');
+      const newNameGroup = document.getElementById('newPlayerNameGroup');
+      if (select.value === '__NEW__') {
+        newNameGroup.classList.remove('hidden');
+      } else {
+        newNameGroup.classList.add('hidden');
+      }
+    }
+
+    function setChipAmount(val) {
+      const chipInput = document.getElementById('chipAmountInput');
+      const current = parseInt(chipInput.value, 10) || 0;
+      chipInput.value = current + val;
+      chipInput.classList.remove('border-rose-500');
+    }
+
+    function resetInputErrors() {
+      document.getElementById('newPlayerNameInput').classList.remove('border-rose-500');
+      document.getElementById('chipAmountInput').classList.remove('border-rose-500');
+    }
+
+    function handleBuyinSubmit(e) {
+      e.preventDefault();
+      resetInputErrors();
+
+      const select = document.getElementById('playerSelect');
+      const newNameInput = document.getElementById('newPlayerNameInput');
+      const chipInput = document.getElementById('chipAmountInput');
+
+      const amount = parseInt(chipInput.value, 10);
+      if (!amount || amount <= 0) {
+        chipInput.classList.add('border-rose-500');
+        chipInput.focus();
+        return;
+      }
+
+      let targetPlayer = null;
+
+      if (select.value === '__NEW__') {
+        const rawName = newNameInput.value.trim();
+        if (!rawName) {
+          newNameInput.classList.add('border-rose-500');
+          newNameInput.focus();
+          return;
+        }
+
+        // Kiểm tra trùng tên (không phân biệt hoa thường)
+        const existing = state.players.find(p => p.name.toLowerCase() === rawName.toLowerCase());
+        if (existing) {
+          targetPlayer = existing;
+        } else {
+          if (state.players.length >= MAX_PLAYERS) {
+            alert('Bàn chơi đã đạt tối đa 10 người!');
+            return;
+          }
+          targetPlayer = {
+            id: 'p_' + Date.now(),
+            name: rawName,
+            totalChips: 0,
+            buyinCount: 0
+          };
+          state.players.push(targetPlayer);
+        }
+      } else {
+        targetPlayer = state.players.find(p => p.id === select.value);
+      }
+
+      if (!targetPlayer) return;
+
+      // Cập nhật chip & số lần buy-in
+      targetPlayer.totalChips += amount;
+      targetPlayer.buyinCount += 1;
+
+      // Ghi lịch sử
+      const now = new Date();
+      const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+      state.history.unshift({
+        id: 'h_' + Date.now(),
+        playerName: targetPlayer.name,
+        amount: amount,
+        time: timeStr
+      });
+
+      saveState();
+      render();
+      closeBuyinModal();
+    }
+
+    function resetTable() {
+      if (state.players.length === 0) return;
+      if (confirm('Xóa toàn bộ dữ liệu bàn hiện tại để bắt đầu ván mới?')) {
+        state = { players: [], history: [] };
+        saveState();
+        render();
+      }
+    }
+
+    function render() {
+      const playersList = document.getElementById('playersList');
+      const emptyState = document.getElementById('emptyState');
+      const tableStatusText = document.getElementById('tableStatusText');
+      const totalChipsDisplay = document.getElementById('totalChipsDisplay');
+      const totalBuyinsDisplay = document.getElementById('totalBuyinsDisplay');
+      const historySection = document.getElementById('historySection');
+      const historyList = document.getElementById('historyList');
+
+      // Cập nhật header stats
+      tableStatusText.textContent = `Bàn chơi: ${state.players.length}/${MAX_PLAYERS} người`;
+      const totalChips = state.players.reduce((sum, p) => sum + p.totalChips, 0);
+      const totalBuyins = state.players.reduce((sum, p) => sum + p.buyinCount, 0);
+      totalChipsDisplay.textContent = formatNumber(totalChips);
+      totalBuyinsDisplay.textContent = totalBuyins;
+
+      // Render danh sách người chơi
+      if (state.players.length === 0) {
+        emptyState.classList.remove('hidden');
+        playersList.innerHTML = '';
+      } else {
+        emptyState.classList.add('hidden');
+        playersList.innerHTML = state.players.map((p, idx) => `
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-300 font-bold text-xs flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </div>
+              <div class="truncate">
+                <div class="font-semibold text-sm text-white truncate">${escapeHtml(p.name)}</div>
+                <div class="text-xs text-zinc-400 mt-0.5">Số lần Buy-in: <span class="text-zinc-200 font-medium">${p.buyinCount}</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right">
+                <div class="text-base font-bold text-emerald-400">${formatNumber(p.totalChips)}</div>
+                <div class="text-[10px] text-zinc-500 uppercase">Chip</div>
+              </div>
+              <button onclick="openBuyinModal('${p.id}')" title="Re-buy cho ${escapeHtml(p.name)}"
+                class="w-9 h-9 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-bold text-lg flex items-center justify-center active:scale-90 transition">
+                +
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render lịch sử giao dịch
+      if (state.history.length > 0) {
+        historySection.classList.remove('hidden');
+        historyList.innerHTML = state.history.slice(0, 15).map(h => `
+          <div class="px-3.5 py-2.5 flex items-center justify-between">
+            <div>
+              <span class="font-medium text-zinc-200">${escapeHtml(h.playerName)}</span>
+              <span class="text-zinc-500 ml-1.5">• ${h.time}</span>
+            </div>
+            <span class="font-semibold text-emerald-400">+${formatNumber(h.amount)}</span>
+          </div>
+        `).join('');
+      } else {
+        historySection.classList.add('hidden');
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Khởi chạy
+    loadState();
+  </script>
+</body>
+</html>
