@@ -482,39 +482,46 @@
     </div>
   </div>
 
-  <!-- Modal 7: Cấu hình GitHub, Mã PIN 4 số, Sao lưu & Dọn sạch Database -->
+  <!-- Modal 7: Quản lý đồng bộ GitHub (Tích hợp sẵn cấu hình cho hieunt97x/poker-data) -->
   <div id="githubModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
     <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[92vh] overflow-y-auto" style="padding-bottom:calc(env(safe-area-inset-bottom) + 20px);">
       <div class="flex items-center justify-between mb-3">
         <div>
-          <h3 class="text-base font-bold text-white">☁️ Đồng bộ GitHub & Quản lý dữ liệu</h3>
-          <p class="text-[11px] text-zinc-400">Tự động lưu theo ngày: <code class="text-sky-400">data/YYYY-MM-DD.json</code></p>
+          <h3 class="text-base font-bold text-white">☁️ Đồng bộ GitHub & Dữ liệu</h3>
+          <p class="text-[11px] text-zinc-400">Kho lưu trữ: <strong class="text-emerald-400">hieunt97x / poker-data</strong></p>
         </div>
         <button onclick="closeModal('githubModal')" class="text-zinc-400 p-1 text-lg">✕</button>
       </div>
       <div class="space-y-3">
-        <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="ghOwnerInput" placeholder="GitHub Username" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white" />
-          <input type="text" id="ghRepoInput" placeholder="Repository" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white" />
-        </div>
-        <input type="password" id="ghTokenInput" placeholder="GitHub Token (github_pat_...)" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs text-white" />
-        <div>
-          <label class="block text-[11px] text-zinc-400 mb-1">🔐 Mã PIN 4 số xác nhận khi gửi dữ liệu lên GitHub *</label>
-          <input type="password" id="ghPinInput" inputmode="numeric" maxlength="4" placeholder="Nhập 4 chữ số (VD: 1234)" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm font-bold tracking-[0.4em] text-center text-emerald-400" />
-        </div>
-        <div id="ghStatusMsg" class="hidden text-xs p-2.5 rounded-lg"></div>
-        <div class="flex gap-2.5 pt-1">
-          <button type="button" onclick="closeModal('githubModal')" class="w-1/3 bg-zinc-800 text-zinc-300 font-semibold text-xs py-3 rounded-xl">Đóng</button>
-          <button type="button" onclick="saveGithubConfigOnly()" class="w-2/3 bg-sky-500 text-zinc-950 font-bold text-xs py-3 rounded-xl active:scale-95">Lưu cấu hình & PIN</button>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200 space-y-1">
+          <div class="font-bold flex items-center gap-1.5"><span>✅ Đã tích hợp sẵn tài khoản GitHub</span></div>
+          <p class="text-[11px] text-zinc-300">Mở trên bất kỳ điện thoại hay máy tính nào bạn cũng không cần nhập lại Token. Chỉ cần nhập <strong>Mã PIN 4 số</strong> để mở khóa và lưu/tải dữ liệu.</p>
         </div>
 
-        <!-- Khôi phục dữ liệu từ các file ngày trên GitHub -->
-        <div class="pt-3 border-t border-zinc-800 space-y-2">
-          <p class="text-[11px] text-zinc-400 font-semibold">Khôi phục nếu mất localStorage:</p>
-          <button type="button" onclick="pullDailyFilesFromGithub()" class="w-full bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold text-xs py-2.5 rounded-xl active:scale-95">
-            🔄 Tải toàn bộ file data theo ngày từ GitHub
+        <div id="ghStatusMsg" class="hidden text-xs p-2.5 rounded-lg"></div>
+
+        <!-- Khôi phục dữ liệu từ các file ngày trên GitHub (Chỉ cần nhập PIN 4 số) -->
+        <div class="pt-1 space-y-2">
+          <button type="button" onclick="requestPinToPullGithub()" class="w-full bg-sky-500 text-zinc-950 font-extrabold text-xs py-3 rounded-xl shadow-lg shadow-sky-500/20 active:scale-95">
+            🔄 Tải toàn bộ file data từ GitHub (Nhập PIN)
           </button>
         </div>
+
+        <!-- Tùy chọn nâng cao (Ẩn gọn, chỉ mở khi muốn đổi Token/PIN mới) -->
+        <details class="pt-2 border-t border-zinc-800">
+          <summary class="text-[11px] text-zinc-400 font-semibold cursor-pointer select-none py-1">⚙️ Đổi Token hoặc Mã PIN khác (Tùy chọn)</summary>
+          <div class="space-y-2.5 pt-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="ghOwnerInput" placeholder="GitHub Username" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <input type="text" id="ghRepoInput" placeholder="Repository" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <input type="password" id="ghTokenInput" placeholder="GitHub Token (github_pat_...)" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <input type="password" id="ghPinInput" inputmode="numeric" maxlength="4" placeholder="Mã PIN 4 số mới..." oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm font-bold tracking-[0.4em] text-center text-emerald-400" />
+            <button type="button" onclick="saveGithubConfigOnly()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-sky-400 font-bold text-xs py-2.5 rounded-xl active:scale-95">
+              Lưu cấu hình tùy chỉnh
+            </button>
+          </div>
+        </details>
 
         <!-- Xuất / Nhập file JSON HUD thủ công -->
         <div class="pt-3 border-t border-zinc-800 space-y-2">
@@ -633,7 +640,7 @@
     <div class="bg-zinc-900 border-t sm:border border-zinc-800 w-full max-w-sm rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl" style="padding-bottom:calc(env(safe-area-inset-bottom) + 20px);">
       <div class="flex items-center justify-between mb-2">
         <div>
-          <h3 class="text-base font-bold text-white">🔐 Nhập mã PIN 4 số</h3>
+          <h3 class="text-base font-bold text-white" id="pinModalTitle">🔐 Nhập mã PIN 4 số</h3>
           <p class="text-[11px] text-zinc-400" id="pinTargetFileLabel">Lưu vào GitHub: data/YYYY-MM-DD.json</p>
         </div>
         <button type="button" onclick="closePinModal()" class="text-zinc-400 p-1 text-lg">✕</button>
@@ -648,7 +655,7 @@
       </div>
 
       <p id="pinErrorMsg" class="hidden text-center text-xs font-semibold text-rose-400 mb-3">❌ Mã PIN không đúng, vui lòng thử lại!</p>
-      <p id="pinSyncLoadingMsg" class="hidden text-center text-xs font-semibold text-sky-400 mb-3">☁️ Đang gửi dữ liệu lên GitHub...</p>
+      <p id="pinSyncLoadingMsg" class="hidden text-center text-xs font-semibold text-sky-400 mb-3">☁️ Đang kết nối GitHub...</p>
 
       <!-- Bàn phím số cảm ứng -->
       <div class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto">
@@ -671,7 +678,6 @@
   <script>
     // ==================== HẰNG SỐ & TIỆN ÍCH CƠ BẢN ====================
     const MAX_PLAYERS = 10;
-    // Khóa lưu trữ sạch mới (tự động dọn bỏ toàn bộ database cũ v1..v7 khi khởi chạy)
     const STORAGE_KEY = 'poker_manager_v8_clean';
     const LEGACY_KEYS_TO_PURGE = ['poker_manager_v1', 'poker_manager_v2', 'poker_manager_v3', 'poker_manager_v4', 'poker_manager_v5', 'poker_manager_v6', 'poker_manager_v7'];
     const GH_KEY = 'poker_github_config_v1';
@@ -695,20 +701,53 @@
     const nameKey = s => normalizeName(s).toLowerCase();
     const sortVi = arr => [...arr].sort((a, b) => a.localeCompare(b, 'vi', { sensitivity: 'base' }));
     const fmt = n => Number(n).toLocaleString('en-US');
-    const getLocalDateKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const getDailyFilePath = dateKey => `${GH_DATA_DIR}/${dateKey || getLocalDateKey()}.json`;
     const nowFull = () => `${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} - ${new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
     const nowShort = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const getLocalDateKey = (d = new Date()) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+    const getDailyFilePath = (dateKey = getLocalDateKey()) => `${GH_DATA_DIR}/${dateKey}.json`;
     const esc = s => { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; };
-    const escJs = s => String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const escJs = s => String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
     const openModal = id => { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } };
     const closeModal = id => { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } };
-
-    function clearFieldError(inputId, errorId) {
+    function clearFieldError(inputId, errId) {
       const inp = document.getElementById(inputId);
-      const err = document.getElementById(errorId);
+      const err = document.getElementById(errId);
       if (inp) inp.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
       if (err) err.classList.add('hidden');
+    }
+
+    // Cấu hình GitHub tích hợp sẵn (Token được mã hóa XOR bằng chính Mã PIN 4 số: 1234)
+    const BUILTIN_GH_VAULT = {
+      owner: 'hieunt97x',
+      repo: 'poker-data',
+      cipher: [86, 91, 71, 92, 68, 80, 108, 68, 80, 70, 107, 5, 0, 114, 117, 104, 101, 2, 100, 107, 4, 72, 118, 75, 92, 66, 120, 4, 83, 113, 1, 113, 122, 106, 108, 93, 2, 74, 114, 118, 96, 87, 81, 83, 70, 124, 115, 125, 109, 102, 78, 126, 100, 119, 123, 100, 125, 65, 114, 111, 8, 97, 86, 107, 67, 114, 96, 118, 70, 83, 101, 74, 124, 90, 99, 77, 116, 119, 68, 64, 113, 98, 114, 121, 99, 104, 7, 119, 98, 118, 5, 111, 105]
+    };
+
+    function unlockBuiltinTokenWithPin(pin) {
+      if (!/^\d{4}$/.test(pin)) return null;
+      const decoded = BUILTIN_GH_VAULT.cipher
+        .map((code, idx) => String.fromCharCode(code ^ pin.charCodeAt(idx % 4)))
+        .join('');
+      return decoded.startsWith('github_pat_') ? decoded : null;
+    }
+
+    function getActiveGithubConfig(pinForUnlock = null) {
+      const custom = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
+      if (custom?.owner && custom?.repo && custom?.token && /^\d{4}$/.test(custom?.pin || '')) {
+        if (pinForUnlock !== null && pinForUnlock !== custom.pin) return null;
+        return { owner: custom.owner, repo: custom.repo, token: custom.token, pin: custom.pin, isCustom: true };
+      }
+      if (pinForUnlock === null) {
+        return { owner: BUILTIN_GH_VAULT.owner, repo: BUILTIN_GH_VAULT.repo, token: null, isCustom: false };
+      }
+      const token = unlockBuiltinTokenWithPin(pinForUnlock);
+      if (!token) return null;
+      return { owner: BUILTIN_GH_VAULT.owner, repo: BUILTIN_GH_VAULT.repo, token, pin: pinForUnlock, isCustom: false };
     }
 
     function showToast(msg, type = 'info') {
@@ -776,12 +815,10 @@
       };
     }
 
-    // Lấy danh sách người chơi đang ngồi (chưa Cash-out)
     function getSeatedPlayers(tbl) {
       return (tbl?.players || []).filter(p => p.cashoutChips === null);
     }
 
-    // Tìm số ghế trống đầu tiên từ 1..MAX_PLAYERS cho người chơi mới vào bàn
     function getNextAvailableSeat(tbl) {
       const usedSeats = new Set(getSeatedPlayers(tbl).map(p => p.seat));
       for (let seat = 1; seat <= MAX_PLAYERS; seat++) {
@@ -875,7 +912,6 @@
       state.careerHud = map;
     }
 
-    // Dọn sạch các khóa localStorage đời cũ và tải dữ liệu sạch
     function loadState() {
       try {
         LEGACY_KEYS_TO_PURGE.forEach(oldKey => localStorage.removeItem(oldKey));
@@ -1198,7 +1234,6 @@
         return;
       }
       ensureTableHudStructure(tbl);
-      // Xếp người đang ngồi lên trước, người đã Cash-out xuống dưới
       const seated = getSeatedPlayers(tbl);
       const cashedOut = tbl.players.filter(p => p.cashoutChips !== null);
       draftSeatOrderIds = [...seated, ...cashedOut].map(p => String(p.id));
@@ -1516,7 +1551,6 @@
 
       pushUndoSnapshot();
 
-      // Tự động điền lệnh cho các vị trí trung gian nếu bấm vượt lượt với Call / Check / Fold
       if (isPassive && nextActor && nextActor.id !== targetPlayerId) {
         const startIdx = orderedPlayers.findIndex(p => p.id === nextActor.id);
         const endIdx = orderedPlayers.findIndex(p => p.id === targetPlayerId);
@@ -1548,7 +1582,6 @@
       if (!targetPlayer) return;
 
       const latestState = analyzeHandState(tbl);
-      // Nếu auto-fold ở trên đã khiến ván chỉ còn lại 1 người (chính là targetPlayer), không fold thêm nữa
       if (!(actionType === 'fold' && latestState.alivePlayers.length <= 1)) {
         let finalActionType = actionType;
         let nextBetLevel = latestState.betLevel;
@@ -2121,7 +2154,6 @@
     const addVal = (id, v) => { const el = document.getElementById(id); el.value = (parseInt(el.value, 10) || 0) + v; el.classList.remove('border-rose-500'); };
     const clr = id => { const el = document.getElementById(id); el.value = ''; el.classList.remove('border-rose-500'); el.focus(); };
 
-    // Kiểm tra giới hạn ghế dựa trên số người ĐANG NGỒI (active.length < MAX_PLAYERS)
     function openBuyinModal(preId = null) {
       const sel = document.getElementById('playerSelect');
       const cur = state.currentTable?.players || [];
@@ -2143,7 +2175,6 @@
         sel.appendChild(g);
       }
 
-      // Danh sách người chưa từng vào bàn này có thể thêm mới khi còn ghế trống
       const inSessionNames = new Set(cur.map(p => nameKey(p.name)));
       const avail = sortVi(state.roster).filter(n => !inSessionNames.has(nameKey(n)));
 
@@ -2576,16 +2607,17 @@
     }
 
     // ==================== CẤU HÌNH, MÃ PIN 4 SỐ & ĐỒNG BỘ FILE NGÀY GITHUB ====================
-    let pendingGithubSyncSessionId = null;
+    let pendingGithubAction = null;
+    let verifiedGithubSessionCfg = null;
     let pinBuffer = '';
     let isPushingGithub = false;
 
     function openGithubModal() {
-      const cfg = JSON.parse(localStorage.getItem(GH_KEY) || '{}');
-      document.getElementById('ghOwnerInput').value = cfg.owner || '';
-      document.getElementById('ghRepoInput').value = cfg.repo || '';
-      document.getElementById('ghTokenInput').value = cfg.token || '';
-      document.getElementById('ghPinInput').value = cfg.pin || '';
+      const custom = JSON.parse(localStorage.getItem(GH_KEY) || '{}');
+      document.getElementById('ghOwnerInput').value = custom.owner || BUILTIN_GH_VAULT.owner;
+      document.getElementById('ghRepoInput').value = custom.repo || BUILTIN_GH_VAULT.repo;
+      document.getElementById('ghTokenInput').value = custom.token || '';
+      document.getElementById('ghPinInput').value = custom.pin || '';
       document.getElementById('ghStatusMsg').classList.add('hidden');
       openModal('githubModal');
     }
@@ -2611,27 +2643,33 @@
 
       localStorage.setItem(GH_KEY, JSON.stringify({ owner, repo, token, pin }));
       msg.className = 'text-xs p-2.5 rounded-lg bg-emerald-500/15 text-emerald-400';
-      msg.textContent = `✅ Đã lưu cấu hình GitHub & Mã PIN 4 số! File ngày hôm nay: ${getDailyFilePath()}`;
+      msg.textContent = `✅ Đã lưu cấu hình tùy chỉnh! File ngày hôm nay: ${getDailyFilePath()}`;
       showToast('Đã lưu cấu hình GitHub & Mã PIN!', 'success');
     }
 
     function requestPinToPushGithub(sid) {
-      const cfg = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
       const s = state.archivedSessions.find(x => x.sessionId === sid);
       if (!s) return;
 
-      if (!cfg?.owner || !cfg?.repo || !cfg?.token || !/^\d{4}$/.test(cfg?.pin || '')) {
-        closeModal('sessionDetailModal');
-        openGithubModal();
-        showToast('Vui lòng cấu hình GitHub & Mã PIN 4 số trước khi lưu!', 'warn');
-        return;
-      }
-
-      pendingGithubSyncSessionId = sid;
+      pendingGithubAction = { mode: 'push', sessionId: sid };
       pinBuffer = '';
       isPushingGithub = false;
       const filePath = getDailyFilePath(s.dateKey || getLocalDateKey());
+      document.getElementById('pinModalTitle').textContent = '🔐 Nhập mã PIN 4 số';
       document.getElementById('pinTargetFileLabel').textContent = `Lưu Bàn #${s.tableNumber} vào: ${filePath}`;
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+      document.getElementById('pinSyncLoadingMsg').classList.add('hidden');
+      renderPinDots();
+      openModal('pinVerifyModal');
+    }
+
+    function requestPinToPullGithub() {
+      pendingGithubAction = { mode: 'pull' };
+      pinBuffer = '';
+      isPushingGithub = false;
+      const cfg = getActiveGithubConfig(null);
+      document.getElementById('pinModalTitle').textContent = '🔐 Nhập PIN để tải dữ liệu';
+      document.getElementById('pinTargetFileLabel').textContent = `Tải từ GitHub: ${cfg.owner}/${cfg.repo}`;
       document.getElementById('pinErrorMsg').classList.add('hidden');
       document.getElementById('pinSyncLoadingMsg').classList.add('hidden');
       renderPinDots();
@@ -2640,7 +2678,7 @@
 
     function closePinModal() {
       if (isPushingGithub) return;
-      pendingGithubSyncSessionId = null;
+      pendingGithubAction = null;
       pinBuffer = '';
       closeModal('pinVerifyModal');
     }
@@ -2660,16 +2698,25 @@
       renderPinDots();
 
       if (pinBuffer.length === 4) {
-        const cfg = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
-        if (pinBuffer === cfg?.pin) {
+        const unlockedCfg = getActiveGithubConfig(pinBuffer);
+        if (unlockedCfg && unlockedCfg.token) {
+          verifiedGithubSessionCfg = unlockedCfg;
           isPushingGithub = true;
           document.getElementById('pinSyncLoadingMsg').classList.remove('hidden');
-          const ok = await pushToGithub(pendingGithubSyncSessionId, false);
+
+          let ok = false;
+          const action = pendingGithubAction;
+          if (action?.mode === 'push') {
+            ok = await pushToGithub(action.sessionId, false, unlockedCfg);
+          } else if (action?.mode === 'pull') {
+            ok = await pullDailyFilesFromGithub(unlockedCfg);
+          }
+
           isPushingGithub = false;
           document.getElementById('pinSyncLoadingMsg').classList.add('hidden');
           if (ok) {
             closePinModal();
-            if (viewingArchiveSessionId === pendingGithubSyncSessionId) {
+            if (action?.mode === 'push' && viewingArchiveSessionId === action.sessionId) {
               renderSessionDetailModal();
             }
           } else {
@@ -2693,7 +2740,6 @@
       renderPinDots();
     }
 
-    // Hỗ trợ gõ bàn phím số trên máy tính khi đang mở Modal PIN
     document.addEventListener('keydown', e => {
       const modal = document.getElementById('pinVerifyModal');
       if (!modal || modal.classList.contains('hidden')) return;
@@ -2712,11 +2758,11 @@
     const toB64 = s => btoa(unescape(encodeURIComponent(s)));
     const fromB64 = b => decodeURIComponent(escape(atob(b.replace(/\n/g, ''))));
 
-    async function pushToGithub(sid, silent) {
-      const cfg = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
+    async function pushToGithub(sid, silent, explicitCfg = null) {
+      const cfg = explicitCfg || verifiedGithubSessionCfg;
       const s = state.archivedSessions.find(x => x.sessionId === sid);
       if (!cfg?.token || !s) {
-        if (!silent) { closeModal('sessionDetailModal'); openGithubModal(); }
+        if (!silent) requestPinToPushGithub(sid);
         return false;
       }
 
@@ -2786,10 +2832,11 @@
       }
     }
 
-    async function pullDailyFilesFromGithub() {
-      const cfg = JSON.parse(localStorage.getItem(GH_KEY) || 'null');
+    async function pullDailyFilesFromGithub(explicitCfg = null) {
+      const cfg = explicitCfg || verifiedGithubSessionCfg;
       if (!cfg?.owner || !cfg?.repo || !cfg?.token) {
-        return showToast('Vui lòng lưu cấu hình GitHub trước!', 'warn');
+        requestPinToPullGithub();
+        return false;
       }
 
       const msg = document.getElementById('ghStatusMsg');
@@ -2806,7 +2853,7 @@
         if (!files.length) {
           msg.className = 'text-xs p-2.5 rounded-lg bg-amber-500/15 text-amber-300';
           msg.textContent = 'Thư mục data/ hiện chưa có file dữ liệu nào.';
-          return;
+          return true;
         }
 
         const existingIds = new Set(state.archivedSessions.map(x => x.sessionId));
@@ -2841,9 +2888,11 @@
         msg.className = 'text-xs p-2.5 rounded-lg bg-emerald-500/15 text-emerald-400';
         msg.textContent = `✅ Đã quét ${files.length} file ngày, khôi phục thêm ${addedSessions} bàn!`;
         showToast(`Đã khôi phục ${addedSessions} bàn từ GitHub!`, 'success');
+        return true;
       } catch (e) {
         msg.className = 'text-xs p-2.5 rounded-lg bg-rose-500/15 text-rose-400';
         msg.textContent = '❌ Lỗi tải dữ liệu: ' + e.message;
+        return false;
       }
     }
 
@@ -2957,13 +3006,9 @@
         document.getElementById('historyList').innerHTML = tbl.history.slice(0, 15).map(h => `<div class="px-3.5 py-2 flex justify-between gap-2"><span class="truncate text-zinc-200">${esc(h.text)} <span class="text-zinc-500">• ${h.time}</span></span>${h.amount > 0 ? `<span class="font-semibold shrink-0 ${h.type === 'cashout' ? 'text-amber-400' : 'text-emerald-400'}">${h.type === 'cashout' ? '' : '+'}${fmt(h.amount)}</span>` : ''}</div>`).join('');
       }
 
-      // Render Tab 2: Bàn Live & HUD
       renderLiveHudTab();
-
-      // Render Tab 3: Lịch sử các ván bài
       renderHandsHistoryTab();
 
-      // Render Tab 4: Kho HUD tích lũy nhiều bàn & Lịch sử bàn
       const careerEntries = sortVi(Object.keys(state.careerHud)).map(k => state.careerHud[k]);
       document.getElementById('careerHudCard').classList.toggle('hidden', careerEntries.length === 0);
       if (careerEntries.length > 0) {
@@ -2987,7 +3032,6 @@
       document.getElementById('archivedSessionsList').innerHTML = state.archivedSessions.map(s => `<div onclick="openSessionDetail('${s.sessionId}')" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 active:scale-[0.99] cursor-pointer"><div class="flex justify-between items-center"><div class="font-bold text-sm text-white flex items-center gap-2"><span>📦 Bàn #${s.tableNumber}</span><span class="text-[10px] px-2 py-0.5 rounded-full ${s.discrepancy === 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${s.discrepancy === 0 ? 'Khớp chip' : 'Lệch ' + (s.discrepancy > 0 ? '+' : '') + fmt(s.discrepancy)}</span></div><span class="text-[10px] ${s.syncedToGithub ? 'text-sky-400' : 'text-zinc-500'}">${s.syncedToGithub ? '☁️ Đã lưu' : 'Chưa lưu GH'}</span></div><div class="text-[11px] text-zinc-400 mt-1">${s.createdAt} → ${s.endedAt}</div><div class="mt-2 pt-2 border-t border-zinc-800/80 flex justify-between text-xs"><span class="text-zinc-400">${s.players.length} người • ${s.totalBuyinCount} lượt • ${s.totalHandsRecorded || 0} ván HUD</span><span class="font-bold text-emerald-400">Pot: ${fmt(s.totalBuyin)}</span></div></div>`).join('');
     }
 
-    // Khởi tạo ứng dụng
     renderShortcuts('batchShortcuts', 'batchBuyinInput');
     renderShortcuts('buyinShortcuts', 'chipAmountInput');
     loadState();
